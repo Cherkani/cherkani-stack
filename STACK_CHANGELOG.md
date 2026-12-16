@@ -2,6 +2,8 @@
 
 ## 2026-12-16
 
+- Added daily CStack guidance commands and evidence-based feature review routing.
+
 - Added integrated-browser, Playwright, Maestro and Expo testing guidance,
   including device control boundaries and secure test-account handling.
 

@@ -11,6 +11,7 @@ function run(command, args) {
 }
 
 run(process.execPath, [join(root, "scripts", "test-cli.mjs")]);
+run(process.execPath, [join(root, "scripts", "test-guidance.mjs")]);
 run(process.execPath, [join(root, "scripts", "check-docs.mjs")]);
 const entries = await readdir(join(root, "bin"));
 for (const entry of entries.filter((file) => file.endsWith(".mjs"))) run(process.execPath, ["--check", join(root, "bin", entry)]);

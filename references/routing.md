@@ -4,6 +4,8 @@ Choose one primary route. Do not stack multiple competing planners or routers.
 
 | Request | Primary route | Add when needed |
 |---|---|---|
+| help, status, next, start, continue | Inspect project and goal state → report or resume as requested | session handoff |
+| feature review | Read feature-review.md → evidence-based cross-role review | browser, focused QA, research |
 | vague idea | Founder brief → `interview-me` → `idea-refine` | `spec-driven-development` |
 | new feature | CEO review → Spec → Plan → Build | planning, tests, review |
 | architecture | Context → Architecture → `plan-eng-review` | `context-engineering`, security |

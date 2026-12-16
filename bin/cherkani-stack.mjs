@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { existsSync } from "node:fs";
+import { projectRoot, readGuidance, printGuidance, printReview } from "./command-guidance.mjs";
 import { chmod, cp, mkdir, readFile, rm, writeFile, symlink } from "node:fs/promises";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
@@ -74,6 +75,9 @@ async function configureProfile(name, profileHome, sharedSessions) {
   await ensureDir(profileHome);
   const installedSkill = join(profileHome, "skills", "cherkani-stack");
   await copyDir(join(ROOT, "skills", "cherkani-stack"), installedSkill);
+  for (const name of ["cstack", "cstack-feature-review"]) {
+    await copyDir(join(ROOT, "skills", name), join(profileHome, "skills", name));
+  }
   await copyDir(join(ROOT, "references"), join(installedSkill, "references"));
   await removeStaleReferences(join(installedSkill, "references"));
   await writeManaged(join(profileHome, "AGENTS.md"), await readFile(join(ROOT, "AGENTS.md"), "utf8"));
@@ -107,6 +111,9 @@ async function setup({ count: requestedCount, add: requestedAdd, nonInteractive 
   await writeManaged(join(SHARED_HOME, "AGENTS.md"), await readFile(join(ROOT, "AGENTS.md"), "utf8"));
   const sharedSkill = join(SHARED_HOME, "skills", "cherkani-stack");
   await copyDir(join(ROOT, "skills", "cherkani-stack"), sharedSkill);
+  for (const name of ["cstack", "cstack-feature-review"]) {
+    await copyDir(join(ROOT, "skills", name), join(SHARED_HOME, "skills", name));
+  }
   await copyDir(join(ROOT, "references"), join(sharedSkill, "references"));
   await removeStaleReferences(join(sharedSkill, "references"));
 
@@ -173,7 +180,7 @@ async function goal(command, title) {
   if (command === "start") {
     if (!title) throw new Error("Usage: cherkani-stack goal start \"Outcome in one sentence\"");
     const now = new Date().toISOString();
-    const goalState = { title, status: "active", phase: "brief", acceptanceChecks: [], risks: [], nextAction: "Challenge the outcome with a CEO/product review.", createdAt: now, updatedAt: now };
+    const goalState = { title, projectRoot: projectRoot(), status: "active", phase: "brief", acceptanceChecks: [], risks: [], nextAction: "Challenge the outcome with a CEO/product review.", createdAt: now, updatedAt: now };
     await writeGoal(goalState);
     console.log(`Goal started: ${title}`);
     console.log("Next: run discovery and add acceptance checks to the goal/session handoff.");
@@ -307,13 +314,28 @@ async function phase(nextPhase) {
 }
 
 async function main() {
-  const [command = "setup", ...args] = process.argv.slice(2);
+  const [command = "help", ...args] = process.argv.slice(2);
   const index = args.indexOf("--count");
   const count = index >= 0 ? args[index + 1] : undefined;
   const addIndex = args.indexOf("--add");
   const add = addIndex >= 0 ? args[addIndex + 1] : undefined;
   const login = args.includes("--login");
-  if (command === "setup" || command === "install") await setup({ count, add, login, nonInteractive: Boolean(count || add) });
+  if (["help", "--help", "-h", "status", "next", "continue"].includes(command)) {
+    printGuidance(await readGuidance(goalFile()), ["--help", "-h"].includes(command) ? "help" : command);
+  }
+  else if (command === "start") {
+    const state = await readGuidance(goalFile());
+    const title = args.join(" ").trim();
+    if (!title) {
+      printGuidance(state, "status");
+      console.log(state.goalState === "active" ? "Resume the existing goal with continue." : "Describe the outcome and acceptance checks before starting.");
+    } else {
+      if (["active", "unscoped", "unreadable", "other-project"].includes(state.goalState)) throw new Error("A shared goal already exists or needs review. Inspect it before starting another.");
+      await goal("start", title);
+    }
+  }
+  else if (command === "review") printReview(args.join(" "));
+  else if (command === "setup" || command === "install") await setup({ count, add, login, nonInteractive: Boolean(count || add) });
   else if (command === "begin") await begin(args);
   else if (command === "verify") await verify(args);
   else if (command === "finish") await finish(args);
@@ -321,7 +343,7 @@ async function main() {
   else if (command === "goal") await goal(args[0] || "status", args.slice(1).join(" "));
   else if (command === "phase") await phase(args[0]);
   else if (command === "doctor") console.log(JSON.stringify({ root: ROOT, sharedHome: SHARED_HOME, defaultHome: DEFAULT_HOME, node: process.version, platform: platform() }, null, 2));
-  else { console.log("Usage: cherkani-stack [setup|install|begin|verify|finish|doctor|session|goal|phase] [--count N] [--add N] [--login]"); process.exitCode = 1; }
+  else { console.log("Usage: cherkani-stack [help|start|status|next|continue|review|setup|install|begin|verify|finish|doctor|session|goal|phase] [--count N] [--add N] [--login]"); process.exitCode = 1; }
 }
 
 main().catch((error) => { console.error(`cherkani-stack: ${error.message}`); process.exitCode = 1; });

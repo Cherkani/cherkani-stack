@@ -39,6 +39,22 @@ approval route before implementation. Specialist skills are selected for the
 actual task: UI, motion, research, backend, migrations, security, testing,
 documentation, or release.
 
+## Daily CStack commands
+
+In Codex, use `$cstack help` to see where work stands and the next action.
+Use `$cstack start` to define or resume a goal, `$cstack continue` to resume
+from the handoff, and `$cstack next` for a recommendation. `$cstack status`
+shows the current state. Use `$cstack review nutrition` or
+`$cstack-feature-review nutrition` for a cross-role feature review. Reviews
+present evidence and priorities for discussion before implementation.
+
+The CLI provides read-only guidance with `cherkani-stack help`, `status`,
+`next`, and `continue`. `cherkani-stack start "Outcome"` records a goal
+when no conflicting shared goal exists. `cherkani-stack review nutrition`
+prints review guidance. Browser investigation requires the Codex skill.
+
+Run setup again after updating the checkout to install the new skill aliases.
+
 ## Install and configure Codex
 
 The installer asks how many isolated Codex profiles/accounts to configure. It
