@@ -1,5 +1,10 @@
 # Cherkani Stack Changelog
 
+## 2026-12-16
+
+- Added integrated-browser, Playwright, Maestro and Expo testing guidance,
+  including device control boundaries and secure test-account handling.
+
 ## 2026-10-09
 
 - Created the unified Cherkani Stack contract.
