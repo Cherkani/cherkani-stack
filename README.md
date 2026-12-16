@@ -39,6 +39,12 @@ approval route before implementation. Specialist skills are selected for the
 actual task: UI, motion, research, backend, migrations, security, testing,
 documentation, or release.
 
+## Project tickets
+
+Personal task IDs use a registered four-letter project prefix and a sequence,
+such as `HEAL-001`. See [project tickets](references/project-tickets.md) for
+allocation, source IDs, and unassigned tasks.
+
 ## Install and configure Codex
 
 The installer asks how many isolated Codex profiles/accounts to configure. It

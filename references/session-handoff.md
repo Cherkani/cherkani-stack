@@ -27,3 +27,5 @@ active | blocked | complete
 
 On resume, read it first, then verify its claims against current files and Git
 state. Do not trust stale context over evidence.
+
+For requested personal Obsidian handoffs, follow [personal tracking](obsidian-tracking.md).

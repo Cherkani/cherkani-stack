@@ -22,9 +22,12 @@ skills; none becomes a competing parent router.
    capability catalog when available. Use Graphify for navigation and existing
    project evidence, then delegate to the capability that matches the current
    phase.
-5. Add specialist skills only when their capability is relevant.
-6. Verify each meaningful slice and record exact evidence.
-7. End every phase and command with a compact report and a situation-specific
+5. For project task tracking, apply `references/project-tickets.md`. Use a
+   registered four-letter project prefix and preserve source IDs. For requested
+   Obsidian handoffs, follow `references/obsidian-tracking.md`.
+6. Add specialist skills only when their capability is relevant.
+7. Verify each meaningful slice and record exact evidence.
+8. End every phase and command with a compact report and a situation-specific
    `Next:` action. Use the cross-platform verification matrix when relevant.
 
 ## Non-negotiables

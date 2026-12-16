@@ -48,16 +48,17 @@ For every substantive task:
    and existing patterns before editing.
 4. Classify the request: idea, specification, architecture, implementation,
    UI, bug, database, security, QA, documentation, deployment, or release.
-5. Start or resume a tracked goal. A goal must include an outcome, acceptance
+5. For personal project tickets, follow `references/project-tickets.md`.
+6. Start or resume a tracked goal. A goal must include an outcome, acceptance
    checks, current phase, risks, and next action.
-6. Select the phase workflow from `references/lifecycle.md` and delegation
+7. Select the phase workflow from `references/lifecycle.md` and delegation
    guidance from `references/integrations.md`. Apply the distilled CStack rules
    in `references/cstack-capabilities.md` and GStack rules in
    `references/gstack-capabilities.md`; use one primary path and add specialist
    skills only when needed.
-7. Select relevant capabilities from `references/capability-catalog.md` and
+8. Select relevant capabilities from `references/capability-catalog.md` and
    cross-platform checks from `references/cross-platform.md` when applicable.
-8. State assumptions, goal, acceptance checks, implementation stages, selected
+9. State assumptions, goal, acceptance checks, implementation stages, selected
    skills, risks, and release path.
 
 ## Solo-founder delivery loop
