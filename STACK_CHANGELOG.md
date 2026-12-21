@@ -1,5 +1,10 @@
 # Cherkani Stack Changelog
 
+## 2026-12-21
+
+- Added task-driven, risk-based execution with focused context, optional visual
+  tools, release evidence and resumable handoffs.
+
 ## 2026-12-16
 
 - Added daily CStack guidance commands and evidence-based feature review routing.

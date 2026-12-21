@@ -1,6 +1,7 @@
 # Routing Matrix
 
 Choose one primary route. Do not stack multiple competing planners or routers.
+Use [task execution](task-execution.md) to size the route to the selected task.
 
 | Request | Primary route | Add when needed |
 |---|---|---|

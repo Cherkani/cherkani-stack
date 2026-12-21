@@ -9,6 +9,7 @@ assert.equal(packageJson.bin["cherkani-stack"], "bin/cherkani-stack.mjs");
 assert(existsSync(join(root, "AGENTS.md")));
 assert(existsSync(join(root, "skills", "cherkani-stack", "SKILL.md")));
 assert(existsSync(join(root, "references", "routing.md")));
+assert(existsSync(join(root, "references", "task-execution.md")));
 assert(existsSync(join(root, "references", "lifecycle.md")));
 assert(existsSync(join(root, "bin", "cherkani-stack.mjs")));
 assert(existsSync(join(root, "references", "integrations.md")));

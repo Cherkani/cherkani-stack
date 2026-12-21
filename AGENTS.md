@@ -37,24 +37,24 @@ next action. A task is not complete merely because code was written.
 
 ## Mandatory session startup
 
-For every substantive task:
+For every substantive task, use `references/task-execution.md` to select the
+smallest route that satisfies the user's task.
 
-1. Identify the project, affected area, tracking mode (`none` by default), and
-   whether the task can affect auth, RLS, secrets, migrations, production data,
-   deployment, or external systems.
-2. Read this file, the target project's `AGENTS.md`, README, scripts, and the
-   relevant session handoff.
+1. Identify the project, requested outcome, tracking mode (`none` by default),
+   and risks to auth, data, deployment, or external systems.
+2. Read the target project's applicable `AGENTS.md`, relevant source and
+   documentation, and the active handoff when resuming. Read additional material
+   only as the task requires it.
 3. Check branch and working-tree state, Graphify status, environment boundaries,
    and existing patterns before editing.
 4. Classify the request: idea, specification, architecture, implementation,
    UI, bug, database, security, QA, documentation, deployment, or release.
-5. Start or resume a tracked goal. A goal must include an outcome, acceptance
-   checks, current phase, risks, and next action.
-6. Select the phase workflow from `references/lifecycle.md` and delegation
-   guidance from `references/integrations.md`. Apply the distilled CStack rules
-   in `references/cstack-capabilities.md` and GStack rules in
-   `references/gstack-capabilities.md`; use one primary path and add specialist
-   skills only when needed.
+5. Follow the user's selected task until its acceptance checks are verified
+   or a genuine blocker is documented. Use persistent goal tracking when useful
+   or requested. Never replace another active goal.
+6. Select one route from `references/routing.md`. Consult lifecycle,
+   integration and specialist references as needed for the task's risk and
+   complexity.
 7. Select relevant capabilities from `references/capability-catalog.md` and
    cross-platform checks from `references/cross-platform.md` when applicable.
 8. State assumptions, goal, acceptance checks, implementation stages, selected
