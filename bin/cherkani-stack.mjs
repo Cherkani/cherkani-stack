@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 import { configureLaunchers, readProfiles, manifestPath, colorValue, launchProfile, applyColor, defaultDesktop, installStackLauncher } from "./profiles.mjs";
 import { runDesktop } from "./desktop-manager.mjs";
+import { createSetupUI } from "./setup-ui.mjs";
 import { projectRoot, readGuidance, printGuidance, printReview } from "./command-guidance.mjs";
 import { chmod, cp, mkdir, readFile, realpath, rm, writeFile, symlink } from "node:fs/promises";
 import { createInterface } from "node:readline/promises";
@@ -80,7 +81,7 @@ async function configureProfile(name, profileHome, sharedSessions) {
   return { name, home: profileHome };
 }
 
-async function setup({ count: requestedCount, add: requestedAdd, nonInteractive = false, login = false, colors = [], desktop } = {}) {
+async function setup({ count: requestedCount, add: requestedAdd, nonInteractive = false, login = false, colors = [], desktop } = {}, ui) {
   const rl = nonInteractive ? null : createInterface({ input, output });
   let openDesktop = false;
   let count = Number(requestedCount || 0);
@@ -103,7 +104,17 @@ async function setup({ count: requestedCount, add: requestedAdd, nonInteractive 
   if (!count && !rl) count = previousProfiles.length || 1;
   if (rl) {
     if (!input.isTTY) { rl.close(); throw new Error("Interactive setup needs a terminal. Use --count N or --add N for automation."); }
-    const ask = async (question, fallback = "") => (await rl.question(question)).trim() || fallback;
+    const controller = new AbortController();
+    rl.on("SIGINT", () => controller.abort());
+    const ask = async (question, fallback = "") => (await rl.question(ui.prompt(question.replace(/:\s*$/, "")), { signal: controller.signal })).trim() || fallback;
+    const yesNo = async (question, fallback = "n") => {
+      for (;;) {
+        const answer = await ask(question, fallback);
+        if (/^y(es)?$/i.test(answer)) return true;
+        if (/^n(o)?$/i.test(answer)) return false;
+        ui.note("Enter y or n.");
+      }
+    };
     const number = async (question, fallback, minimum = 1) => {
       for (;;) {
         const value = Number(await ask(question, String(fallback)));
@@ -112,42 +123,51 @@ async function setup({ count: requestedCount, add: requestedAdd, nonInteractive 
       }
     };
     try {
-      console.log("\nCherkani Stack setup");
+      ui.banner();
+      ui.section(1, "Installation");
       if (previousProfiles.length) {
-        console.log(`Found ${previousProfiles.length} existing profile(s).\n1. Refresh existing profiles\n2. Add profiles\n3. Set total profile count\n4. Cancel`);
+        ui.note(`Found ${previousProfiles.length} existing profiles.`);
+        ui.menu([["1", "Refresh profiles", "Keep the current count"], ["2", "Add profiles", "Keep existing profiles"], ["3", "Set total count"], ["4", "Cancel"]]);
         let choice;
-        do { choice = await ask("Choose an option [1]: ", "1"); } while (!["1","2","3","4"].includes(choice));
-        if (choice === "4") { console.log("Setup cancelled."); return; }
+        do {
+          choice = await ask("Choose an option [1]: ", "1");
+          if (!["1","2","3","4"].includes(choice)) ui.note("Choose a number from 1 to 4.");
+        } while (!["1","2","3","4"].includes(choice));
+        if (choice === "4") return { cancelled: true };
         if (choice === "1") count = previousProfiles.length;
         if (choice === "2") count = previousProfiles.length + await number("How many profiles to add [1]: ", 1);
         if (choice === "3") count = await number(`Total profiles [${previousProfiles.length}]: `, previousProfiles.length, previousProfiles.length);
       } else count = await number("How many profiles? [1]: ", 1);
+      ui.section(2, "Appearance");
       if (!colors.length) {
-        const changeColors = await ask("Choose profile colors? [y/N]: ", "n");
-        if (/^y(es)?$/i.test(changeColors)) {
+        if (await yesNo("Choose profile colors? [y/N]: ")) {
           for (let i=1; i<=count; i++) {
             for (;;) {
               const answer = await ask(`Profile ${i} color (hex or name, Enter for default): `);
               try { colors.push(answer ? colorValue(answer) : undefined); break; }
-              catch (error) { console.log(error.message); }
+              catch (error) { ui.error(error.message); }
             }
           }
         }
       }
+      ui.section(3, "Desktop and sign-in");
       if (!desktop) {
         let saved; try { saved = (await readProfiles()).desktopPath; } catch {}
         const detected = saved || defaultDesktop();
-        const choice = await ask(`Change desktop app path${detected ? ` (${detected})` : ""} [y/N]: `, "n");
-        if (/^y(es)?$/i.test(choice)) {
+        if (await yesNo(`Change desktop app path${detected ? ` (${detected})` : ""} [y/N]: `)) {
           desktop = await ask(`Desktop app path${detected ? ` [${detected}]` : ""}: `, detected || "");
           if (!desktop || !existsSync(desktop)) { console.log("Desktop app not found. You can set --desktop later."); desktop = saved; }
         }
       }
-      if (!login) login = /^y(es)?$/i.test(await ask("Sign in using Codex device login now? [y/N]: ", "n"));
-      openDesktop = !/^n(o)?$/i.test(await ask("Open Multi Codex desktop setup after this? [Y/n]: ", "y"));
-      console.log(`\nReady to configure ${count} profile(s), VS Code launchers and shared handoff files.`);
+      if (!login) login = await yesNo("Sign in using Codex device login now? [y/N]: ");
+      openDesktop = await yesNo("Open Multi Codex desktop setup after this? [Y/n]: ", "y");
+      ui.section(4, "Review");
+      ui.note(`Profiles: ${count}  ·  Desktop wizard: ${openDesktop ? "open after setup" : "skip"}  ·  Sign-in: ${login ? "start after setup" : "skip"}`);
       if (login) console.log("Codex will ask you to sign in to each selected profile.");
-      if (!/^y(es)?$/i.test(await ask("Apply setup? [y/N]: ", "n"))) { console.log("Setup cancelled."); return; }
+      if (!await yesNo("Apply setup? [y/N]: ")) return { cancelled: true };
+    } catch (error) {
+      if (error.name === "AbortError") return { cancelled: true };
+      throw error;
     } finally { rl.close(); }
   }
   if (!Number.isSafeInteger(count) || count < 1) throw new Error("Profile count must be a positive integer.");
@@ -155,6 +175,7 @@ async function setup({ count: requestedCount, add: requestedAdd, nonInteractive 
   colors = colors.map(value => value ? colorValue(value) : undefined);
   if (requestedAdd !== undefined && (!Number.isSafeInteger(add) || add < 1)) throw new Error("Additional profile count must be a positive integer.");
 
+  ui.step("Updating shared instructions and session handoffs");
   await ensureDir(SHARED_HOME);
   const sharedSessions = join(sharedRoot, "shared-sessions");
   await ensureDir(sharedSessions);
@@ -172,27 +193,87 @@ async function setup({ count: requestedCount, add: requestedAdd, nonInteractive 
   const profiles = [];
   for (let index = 1; index <= count; index += 1) {
     const name = `codex${index}`;
+    ui.step(`Configuring ${name}`);
     const existing = previousProfiles[index - 1];
     const legacyHome = join(homedir(), `.codex${index}`);
     const profileHome = existing?.home || (existsSync(legacyHome) ? legacyHome : index === 1 ? DEFAULT_HOME : join(homedir(), name));
     if (colors[index-1]) await applyColor(index, colors[index-1], true);
     const configured = await configureProfile(name, profileHome, sharedSessions);
     profiles.push(await configureLaunchers({ ...configured, color: colors[index-1] || existing?.color }, index));
+    ui.ok(`${name} configured`);
   }
 
   const binDir = platform() === "win32" ? join(homedir(), "cherkani-stack", "bin") : join(homedir(), ".local", "bin");
   let previousDesktop;
   try { previousDesktop = (await readProfiles()).desktopPath; } catch {}
+  ui.step("Finalizing Stack launcher and profile manifest");
   await installStackLauncher();
   await writeFile(manifestPath, `${JSON.stringify({ version: "0.2.0", profiles, desktopPath: desktop || previousDesktop || defaultDesktop(), sharedSessions, installedAt: new Date().toISOString() }, null, 2)}\n`, "utf8");
 
-  console.log(`Configured Cherkani Stack for ${count} Codex profile${count === 1 ? "" : "s"}.`);
+  ui.ok(`Configured ${count} Codex profile${count === 1 ? "" : "s"}`);
   for (const profile of profiles) console.log(`  ${profile.name}: ${profile.home}`);
   console.log(`Shared session handoffs: ${sharedSessions}`);
   console.log("Authentication remains separate. Run `codex1 login`, `codex2 login`, etc. for each account.");
   console.log(`Add ${binDir} to PATH if the launchers are not found.`);
   if (login) loginProfiles(add ? profiles.slice(previousProfiles.length) : profiles);
-  if (openDesktop) await runDesktop(["wizard"]);
+  if (openDesktop) {
+    ui.step("Opening Multi Codex desktop wizard");
+    await runDesktop(["wizard"]);
+  }
+  return { cancelled: false };
+}
+
+async function runSetup(options) {
+  const ui = createSetupUI(SHARED_HOME);
+  ui.log("INFO", "Setup started");
+  try {
+    const result = await setup(options, ui);
+    if (result?.cancelled) ui.note("Setup cancelled. No profile changes were applied.");
+    ui.log("INFO", result?.cancelled ? "Setup cancelled" : "Setup completed");
+  } catch (error) {
+    ui.error(error.message);
+    ui.log("ERROR", "Setup stopped. Review the preceding events for completed steps.");
+    process.exitCode = 1;
+  } finally {
+    if (ui.file()) ui.note(`Setup log: ${ui.file()}`);
+  }
+}
+
+async function showSetupLog(follow = false) {
+  const { readdir, open } = await import("node:fs/promises");
+  const dir = join(SHARED_HOME, "cherkani-stack", "logs");
+  if (!existsSync(dir)) throw new Error("No setup logs found yet. Run cherkani-stack setup first.");
+  const files = (await readdir(dir)).filter(name => /^setup-.*\.log$/.test(name)).sort();
+  if (!files.length) throw new Error("No setup logs found yet.");
+  const file = join(dir, files.at(-1));
+  console.log(file);
+  if (!follow) { console.log(await readFile(file, "utf8")); return; }
+  const handle = await open(file, "r");
+  let offset = 0;
+  const readNew = async () => {
+    const { size } = await handle.stat();
+    if (size < offset) offset = 0;
+    while (offset < size) {
+      const buffer = Buffer.alloc(Math.min(size - offset, 65536));
+      const { bytesRead } = await handle.read(buffer, 0, buffer.length, offset);
+      if (!bytesRead) break;
+      offset += bytesRead;
+      output.write(buffer.subarray(0, bytesRead));
+    }
+  };
+  try {
+    await readNew();
+    console.log("\nFollowing this setup log. Press Ctrl+C to stop viewing.");
+    let stopped = false;
+    const stop = () => { stopped = true; };
+    process.once("SIGINT", stop);
+    try {
+      while (!stopped) {
+        await new Promise(resolve => setTimeout(resolve, 500));
+        await readNew();
+      }
+    } finally { process.removeListener("SIGINT", stop); }
+  } finally { await handle.close(); }
 }
 
 async function session(command, name = "session") {
@@ -393,7 +474,8 @@ async function main() {
     }
   }
   else if (command === "review") printReview(args.join(" "));
-  else if (command === "setup" || command === "install") await setup({ count, add, login, colors, desktop, nonInteractive: Boolean(count || add || args.includes("--yes")) });
+  else if (command === "setup" || command === "install") await runSetup({ count, add, login, colors, desktop, nonInteractive: Boolean(count || add || args.includes("--yes")) });
+  else if (command === "setup-log") await showSetupLog(args.includes("--follow"));
   else if (command === "desktop") await runDesktop(args);
   else if (command === "profile") {
     const [action, id, value, ...rest] = args;
@@ -421,7 +503,7 @@ async function main() {
   else if (command === "goal") await goal(args[0] || "status", args.slice(1).join(" "));
   else if (command === "phase") await phase(args[0]);
   else if (command === "doctor") console.log(JSON.stringify({ root: ROOT, sharedHome: SHARED_HOME, defaultHome: DEFAULT_HOME, node: process.version, platform: platform() }, null, 2));
-  else { console.log("Usage: cherkani-stack [help|start|status|next|continue|review|setup|install|profile|desktop|multi-codex|begin|verify|finish|doctor|session|goal|phase] [--count N] [--add N] [--login]"); process.exitCode = 1; }
+  else { console.log("Usage: cherkani-stack [help|start|status|next|continue|review|setup|install|setup-log|profile|desktop|multi-codex|begin|verify|finish|doctor|session|goal|phase] [--count N] [--add N] [--login]"); process.exitCode = 1; }
 }
 
 main().catch((error) => { console.error(`cherkani-stack: ${error.message}`); process.exitCode = 1; });

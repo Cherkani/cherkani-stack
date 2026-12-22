@@ -81,6 +81,24 @@ For the guided installer, run without arguments.
 
 The wizard asks whether to refresh or add profiles when an installation exists, whether to choose colors, whether to change the detected desktop app path, whether to sign in, whether to open the Multi Codex desktop wizard, and whether to apply the plan. Press Enter to accept a default. Cancel at the final prompt to leave the installation unchanged. For unattended setup, pass `--count N` or `--add N` and optional `--color`, `--desktop` and `--login` flags. `--yes` refreshes the existing count without questions.
 
+### Setup progress and logs
+
+Setup displays each configuration step and writes a local log under
+`~/.codex_shared/cherkani-stack/logs/` (or the configured
+`CHERKANI_SHARED_HOME`). Logs contain installer events and errors. Interactive
+answers and sign-in output are excluded.
+
+From another terminal, inspect or follow the latest setup run.
+
+```sh
+cherkani-stack setup-log
+cherkani-stack setup-log --follow
+```
+
+Press Ctrl+C to stop following the log. This leaves the installer running.
+The installer runs in the foreground. If you started it with shell job control,
+use `jobs -l` in that shell to see its background jobs.
+
 You can also run the CLI directly.
 
 ```sh
