@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { tmpdir, platform } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 const temp=await mkdtemp(join(tmpdir(),'cherkani-profiles-'));
@@ -17,6 +17,12 @@ try {
  run(['profile','color','2','#AABBCC']);
  assert.equal(JSON.parse(await readFile(file,'utf8')).profiles[1].color,'#AABBCC');
  assert.match(await readFile(join(next.profiles[1].codeData,'User','settings.json'),'utf8'),/#AABBCC/);
+ if (platform() === 'linux') {
+  const icon=join(temp,'data','cherkani-stack','icons','profile2-aabbcc.svg');
+  assert.match(await readFile(icon,'utf8'),/#AABBCC/);
+  assert.ok((await readFile(join(temp,'data','applications','cherkani-codex-desktop2.desktop'),'utf8')).includes('Icon='+icon));
+ }
+
  assert.match(run(['profile','list']),/codex3/);
  console.log('profile setup checks passed');
 } finally { await rm(temp,{recursive:true,force:true}); }

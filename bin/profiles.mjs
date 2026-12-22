@@ -75,7 +75,8 @@ export async function configureLaunchers(profile, index) {
     const icons = join(data,'cherkani-stack','icons');
     const apps = join(data,'applications');
     await mkdir(icons,{recursive:true}); await mkdir(apps,{recursive:true});
-    const icon = join(icons,`profile${index}.svg`);
+    // Include the color in the filename so desktop shells invalidate cached icons.
+    const icon = join(icons,`profile${index}-${color.slice(1).toLowerCase()}.svg`);
     await writeFile(icon, `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect x="4" y="4" width="120" height="120" rx="24" fill="${color}"/><text x="64" y="78" text-anchor="middle" font-family="sans-serif" font-size="${String(index).length > 2 ? 36 : 56}" fill="white">${index}</text></svg>`);
     for (const name of [`codex${index}`,`code${index}`,`codex-desktop${index}`]) {
       const executable = join(binDir,name).replaceAll('\\','\\\\').replaceAll('"','\\"').replaceAll('%','%%');

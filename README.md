@@ -100,7 +100,7 @@ cherkani-stack profile launch code 2
 cherkani-stack profile launch desktop 2
 ```
 
-Colors accept a hex value or blue, purple, teal, orange, pink, green, red or yellow. They set VS Code title and activity bar colors and Linux launcher icons. Existing VS Code JSON with comments must be edited in VS Code when changing colors. Linux also creates desktop entries. On macOS and Windows use the generated command launchers. Add `~/.local/bin` to PATH on Linux and macOS, or `~/cherkani-stack/bin` on Windows.
+Colors accept a hex value or blue, purple, teal, orange, pink, green, red or yellow. They set VS Code title and activity bar colors and Linux launcher icons. Existing VS Code JSON with comments must be edited in VS Code when changing colors. Linux also creates desktop entries with colored numbered icons. Icon filenames include the color to refresh desktop-shell caches when setup changes them. If GNOME still shows an old icon, log out and back in, then open the Cherkani launcher. Colors apply to Cherkani launcher icons and the separate VS Code profiles. The official Codex desktop app retains its own window theme and icon. On macOS and Windows use the generated command launchers. Add `~/.local/bin` to PATH on Linux and macOS, or `~/cherkani-stack/bin` on Windows.
 
 Stack shares session handoff files through its shared sessions folder. Account credentials stay separate. For live chat and memory sharing and conversation handoffs, the Multi Codex source is included in `vendor/multi-codex-app` with attribution and platform documentation. Its manager uses a separate configuration and requires Go 1.24 to run from source:
 
