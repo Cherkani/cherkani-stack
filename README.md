@@ -79,7 +79,7 @@ For the guided installer, run without arguments.
 .\install.ps1
 ```
 
-The wizard asks whether to refresh or add profiles when an installation exists, whether to choose colors, whether to change the detected desktop app path, whether to sign in, and whether to apply the plan. Press Enter to accept a default. Cancel at the final prompt to leave the installation unchanged. For unattended setup, pass `--count N` or `--add N` and optional `--color`, `--desktop` and `--login` flags. `--yes` refreshes the existing count without questions.
+The wizard asks whether to refresh or add profiles when an installation exists, whether to choose colors, whether to change the detected desktop app path, whether to sign in, whether to open the Multi Codex desktop wizard, and whether to apply the plan. Press Enter to accept a default. Cancel at the final prompt to leave the installation unchanged. For unattended setup, pass `--count N` or `--add N` and optional `--color`, `--desktop` and `--login` flags. `--yes` refreshes the existing count without questions.
 
 You can also run the CLI directly.
 
@@ -102,14 +102,43 @@ cherkani-stack profile launch desktop 2
 
 Colors accept a hex value or blue, purple, teal, orange, pink, green, red or yellow. They set VS Code title and activity bar colors and Linux launcher icons. Existing VS Code JSON with comments must be edited in VS Code when changing colors. Linux also creates desktop entries with colored numbered icons. Icon filenames include the color to refresh desktop-shell caches when setup changes them. If GNOME still shows an old icon, log out and back in, then open the Cherkani launcher. Colors apply to Cherkani launcher icons and the separate VS Code profiles. The official Codex desktop app retains its own window theme and icon. On macOS and Windows use the generated command launchers. Add `~/.local/bin` to PATH on Linux and macOS, or `~/cherkani-stack/bin` on Windows.
 
-Stack shares session handoff files through its shared sessions folder. Account credentials stay separate. For live chat and memory sharing and conversation handoffs, the Multi Codex source is included in `vendor/multi-codex-app` with attribution and platform documentation. Its manager uses a separate configuration and requires Go 1.24 to run from source:
+### Multi Codex desktop manager
+
+The guided installer offers to open the Multi Codex wizard after Stack setup.
+It detects the existing desktop manager and uses its existing profiles, colors
+and chat/memory sharing settings. In the wizard choose full setup, edit a
+profile, view details, add/remove a profile, or manage sharing. The desktop
+manager and Stack's numbered launchers have separate configuration files.
 
 ```sh
-cherkani-stack multi-codex share
-cherkani-stack multi-codex copy THREAD_UUID 2 --prepare
+cherkani-stack desktop                 # open the desktop wizard
+cherkani-stack desktop list            # show profiles and colors
+cherkani-stack desktop doctor          # check installation
+cherkani-stack desktop icon 1 '#0474BA'
+cherkani-stack desktop icon 2 '#F17720'
 ```
 
-The bundled manager can copy visible local text into a new CLI session. Codex threads remain tied to their original accounts. Desktop one-click copying is unavailable. Review [the bundled source notes](vendor/multi-codex-app/CHERKANI-NOTES.md) before redistribution.
+The complete manager source and license are included in
+`vendor/multi-codex-app`. No separate source checkout is required. An installed
+manager can run without Go. For a fresh desktop installation or to build the
+bundled source, install Go 1.24 or newer on PATH and run:
+
+```sh
+cherkani-stack desktop build
+```
+
+The build opens the bundled wizard. To install the rebuilt executable, choose
+**Full setup**, retain your existing profile count and settings, then apply.
+On macOS, building the native helper also requires Xcode command-line tools.
+Linux requires `xdg-mime` and Python 3 with Tk for the callback chooser. Desktop
+launching and callback routing are experimental on Linux and Windows. Install
+the Codex desktop app separately. For unattended Stack setup, `--count`,
+`--add` and `--yes` skip the desktop wizard.
+
+Stack also shares credential-free session handoff files through its shared
+sessions folder. For live chat and memory sharing, use the Multi Codex wizard.
+Codex threads remain tied to their original accounts. Review
+[the bundled source notes](vendor/multi-codex-app/CHERKANI-NOTES.md) for attribution.
 
 Create or list a shared, credential-free session handoff:
 
