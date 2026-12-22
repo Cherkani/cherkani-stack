@@ -304,7 +304,10 @@ async function emitEvent(type, payload) {
 }
 async function readGoal() {
   if (!existsSync(goalFile())) throw new Error("No active goal. Start one with: cherkani-stack goal start \"Your outcome\"");
-  return JSON.parse(await readFile(goalFile(), "utf8"));
+  const current = JSON.parse(await readFile(goalFile(), "utf8"));
+  if (!current.projectRoot || resolve(current.projectRoot) !== projectRoot())
+    throw new Error("The shared goal belongs to another project or has no project scope. Inspect its handoff before continuing.");
+  return current;
 }
 async function writeGoal(goal) {
   await ensureDir(sharedRoot());
@@ -315,6 +318,9 @@ async function writeGoal(goal) {
 async function goal(command, title) {
   if (command === "start") {
     if (!title) throw new Error("Usage: cherkani-stack goal start \"Outcome in one sentence\"");
+    const guidance = await readGuidance(goalFile());
+    if (["active", "unscoped", "unreadable", "other-project"].includes(guidance.goalState))
+      throw new Error("A shared goal already exists or needs review. Inspect it before starting another.");
     const now = new Date().toISOString();
     const goalState = { title, projectRoot: projectRoot(), status: "active", phase: "brief", acceptanceChecks: [], risks: [], nextAction: "Challenge the outcome with a CEO/product review.", createdAt: now, updatedAt: now };
     await writeGoal(goalState);

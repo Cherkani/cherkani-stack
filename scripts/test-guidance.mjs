@@ -24,6 +24,11 @@ try {
   assert.match(run(["next"]).stdout, /Next:/);
   assert.match(run(["continue"]).stdout, /handoff/);
   assert.notEqual(run(["start", "Another goal"]).status, 0);
+  assert.notEqual(run(["goal", "start", "Another goal"]).status, 0);
+  assert.notEqual(run(["begin", "Another goal"]).status, 0);
+  assert.notEqual(run(["goal", "status"], tmpdir()).status, 0);
+  assert.notEqual(run(["phase", "qa"], tmpdir()).status, 0);
+  assert.match(run(["status"]).stdout, /Review Nutrition/);
   assert.match(run(["review", "nutrition"]).stdout, /feature-review.md/);
   assert.notEqual(run(["review"]).status, 0);
   const other = run(["help"], tmpdir());
