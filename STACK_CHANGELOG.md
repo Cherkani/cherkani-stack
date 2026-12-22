@@ -1,3 +1,9 @@
+## Learning and briefings
+
+- Added contextual learning guidance, optional diagrams and morning briefing
+  prompts. Added local concept lookup and opt-in public RSS headlines.
+- Added verification for concept matching and feed parsing.
+
 ## Profile setup and Multi Codex source
 
 Added portable profile launchers, isolated VS Code data, configurable colors, desktop launch support, and a bundled Multi Codex source snapshot. Existing profile homes and launchers are preserved or backed up during setup. Desktop launch still depends on platform support.

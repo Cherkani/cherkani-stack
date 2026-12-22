@@ -49,11 +49,11 @@ export function printGuidance(state, command) {
   }
   console.log("Next: " + next);
   if (command === "continue") console.log("Read the project handoff and verify the working tree before resuming.");
-  if (command === "help") console.log("Commands: help | start [outcome] | status | next | continue | review <feature>");
+  if (command === "help") console.log("Commands: help | start [outcome] | status | next | continue | review <feature> | learning list | briefing");
 }
 
 export function printReview(feature) {
-  if (!feature.trim()) throw new Error("Usage: cherkani-stack review <feature>");
+  if (!feature.trim()) throw new Error("Usage: cherkani-stack review <feature> | learning list | briefing");
   console.log("Feature review: " + feature);
   console.log("Read references/feature-review.md and review the complete feature across relevant roles.");
   console.log("Next: inspect the local experience and report evidence, priorities and trade-offs for discussion.");

@@ -6,6 +6,7 @@ import { configureLaunchers, readProfiles, manifestPath, colorValue, launchProfi
 import { runDesktop } from "./desktop-manager.mjs";
 import { createSetupUI } from "./setup-ui.mjs";
 import { runSkills } from "./skill-manager.mjs";
+import { runLearning, runBriefing } from "./learning-briefing.mjs";
 import { runWorkspace } from "./workspace-setup.mjs";
 import { runPipeline, runQuality } from "./quality-reports.mjs";
 import { projectRoot, readGuidance, printGuidance, printReview } from "./command-guidance.mjs";
@@ -496,6 +497,8 @@ async function main() {
   }
   else if (command === "review") printReview(args.join(" "));
   else if (command === "setup" || command === "install") await runSetup({ count, add, login, colors, desktop, nonInteractive: Boolean(count || add || args.includes("--yes")) });
+  else if (command === "learning") await runLearning(args);
+  else if (command === "briefing") await runBriefing(args);
   else if (command === "skills") await runSkills(args);
   else if (command === "workspace") await runWorkspace(args);
   else if (command === "pipeline") await runPipeline(args);
@@ -528,7 +531,7 @@ async function main() {
   else if (command === "goal") await goal(args[0] || "status", args.slice(1).join(" "));
   else if (command === "phase") await phase(args[0]);
   else if (command === "doctor") console.log(JSON.stringify({ root: ROOT, sharedHome: SHARED_HOME, defaultHome: DEFAULT_HOME, node: process.version, platform: platform() }, null, 2));
-  else { console.log("Usage: cherkani-stack [help|start|status|next|continue|review|setup|install|setup-log|workspace|skills|pipeline|quality|profile|desktop|multi-codex|begin|verify|finish|doctor|session|goal|phase] [--count N] [--add N] [--login]"); process.exitCode = 1; }
+  else { console.log("Usage: cherkani-stack [help|start|status|next|continue|review|setup|install|setup-log|workspace|skills|learning|briefing|pipeline|quality|profile|desktop|multi-codex|begin|verify|finish|doctor|session|goal|phase] [--count N] [--add N] [--login]"); process.exitCode = 1; }
 }
 
 main().catch((error) => { console.error(`cherkani-stack: ${error.message}`); process.exitCode = 1; });

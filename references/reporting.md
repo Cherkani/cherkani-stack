@@ -1,6 +1,7 @@
 # Reporting Contract
 
-Every meaningful Cherkani response or command ends with a compact handoff:
+Lead with the outcome. Use the following handoff fields when they add value
+to a substantive response. Keep simple answers short.
 
 - **Done:** what changed or what was learned.
 - **Evidence:** checks, sources, screenshots, browser/device coverage, or
@@ -26,3 +27,7 @@ Use situation-specific suggestions, not a generic checklist. Examples:
 
 Never claim a platform, browser, device, API, or deployment was verified when
 it was only inferred from source code. Separate passed, not run, and blocked.
+
+For implementation work, follow `references/learning-and-briefings.md` for
+an optional short learning recap after a divider. Include relevant risks and
+next actions in the main handoff. Avoid repetitive boilerplate.

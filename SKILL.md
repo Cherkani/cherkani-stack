@@ -26,6 +26,10 @@ skills without inheriting redundant parent routing.
    `Next:` action. Use the cross-platform matrix when the surface spans devices
    or runtimes.
 
+For completion summaries, contextual learning and morning greetings, follow
+`references/learning-and-briefings.md`. Keep learning optional and tied to the
+verified change. Ask before fetching a morning news briefing.
+
 ## Command routing
 
 - `$cstack help` or `status` reports project, branch, goal, phase, blockers and

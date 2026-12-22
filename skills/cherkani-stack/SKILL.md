@@ -25,6 +25,10 @@ skills; none becomes a competing parent router.
 7. End every phase and command with a compact report and a situation-specific
    `Next:` action. Use the cross-platform verification matrix when relevant.
 
+For completion summaries, contextual learning and morning greetings, follow
+`references/learning-and-briefings.md`. Keep learning optional and tied to the
+verified change. Ask before fetching a morning news briefing.
+
 ## Command routing
 
 - `$cstack help` or `status` reports project, branch, goal, phase, blockers and

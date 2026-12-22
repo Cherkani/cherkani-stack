@@ -1,0 +1,102 @@
+[
+  {
+    "id": "cache",
+    "title": "Caching",
+    "keywords": ["cache", "caching", "redis", "ttl", "stale"],
+    "explanation": "A cache reuses results to reduce repeated work. Its value depends on how fresh the result must be.",
+    "change": "Inspect the read path and invalidation on writes. Set a TTL and measure hit rate and latency before tuning.",
+    "tradeoff": "Longer TTLs reduce load but can serve stale data.",
+    "question": "What happens to a cached value immediately after its source changes?",
+    "source": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+  },
+  {
+    "id": "indexing",
+    "title": "Database indexing",
+    "keywords": ["index", "indexes", "indexing", "explain", "slow query"],
+    "explanation": "An index helps the database locate matching rows without scanning every row.",
+    "change": "Inspect the query and migration files. Compare EXPLAIN plans before and after a suitable index on representative data.",
+    "tradeoff": "Indexes consume space and add work to writes.",
+    "question": "Why might the planner choose a sequential scan even when an index exists?",
+    "source": "https://www.postgresql.org/docs/current/indexes-intro.html"
+  },
+  {
+    "id": "consistency",
+    "title": "Data consistency",
+    "keywords": ["consistency", "replication", "transaction", "isolation", "race condition"],
+    "explanation": "Consistency choices determine what readers may observe when writes overlap or replicas lag.",
+    "change": "Inspect transaction boundaries and read routing. Test concurrent writes and replica lag where relevant.",
+    "tradeoff": "Stronger guarantees can increase coordination and latency.",
+    "question": "Which invariant could two simultaneous requests violate?",
+    "source": "https://www.postgresql.org/docs/current/transaction-iso.html"
+  },
+  {
+    "id": "observability",
+    "title": "Service observability",
+    "keywords": ["monitoring", "observability", "alert", "alerts", "metrics", "slo", "incident"],
+    "explanation": "Service signals help distinguish user-visible symptoms from underlying causes.",
+    "change": "Inspect instrumentation and alert rules. Track latency, traffic, errors and saturation with actionable alerts.",
+    "tradeoff": "Too many noisy alerts can hide an actual incident.",
+    "question": "Which signal would reveal a user-facing failure before CPU rises?",
+    "source": "https://sre.google/sre-book/monitoring-distributed-systems/"
+  },
+  {
+    "id": "testing",
+    "title": "Testing strategy",
+    "keywords": ["test", "tests", "testing", "regression", "coverage", "qa"],
+    "explanation": "Focused tests make failures easier to locate, while integration tests check important boundaries.",
+    "change": "Add a regression test near the changed behavior and exercise the relevant external boundary.",
+    "tradeoff": "End-to-end tests provide broad coverage at greater runtime and maintenance cost.",
+    "question": "What smallest test would fail if the bug returned?",
+    "source": "https://abseil.io/resources/swe-book/html/ch11.html"
+  },
+  {
+    "id": "review",
+    "title": "Code review",
+    "keywords": ["review", "pr", "pull request", "refactor", "maintainability"],
+    "explanation": "Review checks correctness, design and maintainability against the change's purpose.",
+    "change": "Inspect the diff, tests and interfaces. Explain important decisions in the pull request.",
+    "tradeoff": "Large changes take longer to review and make defects harder to isolate.",
+    "question": "Which assumption in this change would a reviewer most need to verify?",
+    "source": "https://abseil.io/resources/swe-book/html/ch09.html"
+  },
+  {
+    "id": "deployment",
+    "title": "Safe deployment",
+    "keywords": ["deploy", "deployment", "release", "rollback", "canary", "production"],
+    "explanation": "A staged rollout limits exposure while real service signals reveal regressions.",
+    "change": "Inspect deployment workflows and rollback instructions. Define health checks and a rollback trigger.",
+    "tradeoff": "Canaries reduce blast radius but add operational complexity.",
+    "question": "What signal would stop the rollout and how would you recover?",
+    "source": "https://sre.google/workbook/canarying-releases/"
+  },
+  {
+    "id": "security",
+    "title": "Authorization boundaries",
+    "keywords": ["security", "authorization", "authentication", "permissions", "secrets", "access control"],
+    "explanation": "Authentication identifies a caller and authorization limits what that caller may do.",
+    "change": "Inspect server-side permission checks at each protected operation and add denied-access tests.",
+    "tradeoff": "Centralized policy simplifies audits but must represent the correct resource boundaries.",
+    "question": "Can a signed-in user access another user's resource by changing its ID?",
+    "source": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+  },
+  {
+    "id": "ci",
+    "title": "Continuous integration",
+    "keywords": ["ci", "pipeline", "pipelines", "workflow", "build", "runner"],
+    "explanation": "CI checks changes automatically and provides fast feedback about integration failures.",
+    "change": "Inspect workflow triggers and job timings. Run fast checks first and reserve expensive checks for appropriate stages.",
+    "tradeoff": "Faster checks can miss integration failures if broader coverage is removed.",
+    "question": "Which check is on the critical path and what risk does it cover?",
+    "source": "https://abseil.io/resources/swe-book/html/ch23.html"
+  },
+  {
+    "id": "ai-evaluation",
+    "title": "AI evaluation",
+    "keywords": ["llm", "ai", "model", "prompt", "evaluation", "evals"],
+    "explanation": "An evaluation measures model behavior against representative examples and explicit criteria.",
+    "change": "Inspect prompts and evaluation fixtures. Add representative failure cases and compare results across versions.",
+    "tradeoff": "A small evaluation set is fast but can miss important real-world failures.",
+    "question": "Which examples would expose a regression hidden by the average score?",
+    "source": "https://github.com/chiphuyen/aie-book"
+  }
+]

@@ -199,6 +199,15 @@ For work crossing sessions, maintain `.codex/SESSION.md` with:
 Conversation history is useful context but is not durable project state. On
 resume, verify the handoff against the actual working tree.
 
+## Learning and morning briefings
+
+Follow `references/learning-and-briefings.md` for substantive completions and
+morning greetings. Lead with the outcome, then use a short, relevant learning
+recap after a divider when useful. Include a verified file location, tradeoff,
+and optional recall question. Offer a tech briefing on a morning greeting and
+browse current news only after opt-in. Diagrams are optional and should clarify
+real flows. Respect user requests to skip learning.
+
 ## Verification and release
 
 After edits, run the smallest relevant lint, type, test, migration, database,

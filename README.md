@@ -56,6 +56,27 @@ See [workspace, skills and reports](docs/workspace-and-skills.md) for
 installation, updates and verification. The [integration review](docs/skill-integration-review.md)
 explains the source choices and their tradeoffs. No personal vault is bundled.
 
+## Learning and morning briefings
+
+Codex can finish substantive changes with a brief learning recap, a verified
+file location, a tradeoff and an optional recall question. Say `learning off`
+to skip it for the conversation. Say “good morning Codex” to be offered a
+tech briefing. News is fetched only after opt-in.
+
+```sh
+cherkani-stack learning list
+cherkani-stack learning suggest "slow query indexing"
+cherkani-stack learning show cache
+cherkani-stack briefing local
+cherkani-stack briefing news
+cherkani-stack briefing
+```
+
+The local briefing reads the current Git checkout. The news command fetches
+public RSS headlines from the last 48 hours. See the
+[learning and briefing guide](references/learning-and-briefings.md) for sources,
+privacy and maintenance.
+
 ## Daily CStack commands
 
 In Codex, use `$cstack help` to see where work stands and the next action.
