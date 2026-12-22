@@ -11,21 +11,38 @@ skills; none becomes a competing parent router.
 
 ## Workflow
 
-1. Start or resume a goal with an outcome, acceptance checks, risks, phase, and
-   next action.
-2. Run the expert lifecycle: Founder brief → CEO review → Context → Spec →
-   Taste → Architecture → DX → Plan → Build → QA → Security → Adversarial
-   review → Ship → Learn.
+1. Follow the user's selected task until its acceptance checks are verified
+   or a genuine blocker is documented. Use `references/task-execution.md` for
+   adaptive routing and handoffs.
+2. Select the relevant lifecycle phases for the task. Use deeper design,
+   architecture, security and release reviews when risk warrants them.
 3. Read the nearest `AGENTS.md`, relevant project docs, current status, and
    session handoff before acting.
-4. Apply the bundled CStack and GStack capability references plus the
-   capability catalog when available. Use Graphify for navigation and existing
-   project evidence, then delegate to the capability that matches the current
-   phase.
+4. Consult relevant capability references as needed. Use Graphify when helpful
+   and available, and verify important findings in source.
 5. Add specialist skills only when their capability is relevant.
 6. Verify each meaningful slice and record exact evidence.
 7. End every phase and command with a compact report and a situation-specific
    `Next:` action. Use the cross-platform verification matrix when relevant.
+
+## Command routing
+
+- `$cstack help` or `status` reports project, branch, goal, phase, blockers and
+  next action. Inspect project handoff and working tree; distinguish missing or
+  unrelated goal state from verified progress. Help is read-only.
+- `$cstack start` resumes an existing relevant goal or asks for the outcome and
+  acceptance checks. Discuss the plan before implementation. Never overwrite
+  another active goal.
+- `$cstack continue` checks the handoff and actual working tree before resuming.
+- `$cstack next` recommends the next action from verified project context.
+- `$cstack review <feature>` reads `references/feature-review.md` and reviews
+  the full feature across relevant roles. Present evidence, scores, priorities
+  and trade-offs. Discuss findings before implementing any changes.
+
+These are agent instructions. The matching CLI commands provide state or
+guidance and do not perform browser investigation or implementation.
+
+- For poster, cover, thumbnail and image-prompt requests, read `references/visual-prompting.md`. Use the image-generation skill or tool when relevant. In Codex, `$cstack poster <project>` can request this route.
 
 ## Non-negotiables
 

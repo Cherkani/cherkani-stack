@@ -30,3 +30,10 @@ Osmani's `agent-skills` collection for frontend engineering, testing, security,
 planning, simplification, and shipping practices. Use OmniRoute skills only for
 OmniRoute API or CLI work; never activate provider-routing skills for unrelated
 projects and never expose credentials.
+
+## Visual direction for concepts
+
+When a task involves visual exploration, consult
+[poster and image prompting](visual-prompting.md) for the user's preferred
+portfolio directions and review criteria. Adapt them to the project and use
+the [adaptive preview gate](design-preview.md) for interactive UI work.

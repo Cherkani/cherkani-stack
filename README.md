@@ -39,57 +39,124 @@ approval route before implementation. Specialist skills are selected for the
 actual task: UI, motion, research, backend, migrations, security, testing,
 documentation, or release.
 
-## Install and configure Codex
+## Daily CStack commands
 
-The installer asks how many isolated Codex profiles/accounts to configure. It
-creates `codex1`, `codex2`, and matching `code1`, `code2` launchers as needed.
-Authentication and Codex history remain isolated per profile; only safe session
-handoffs are shared.
+In Codex, use `$cstack help` to see where work stands and the next action.
+Use `$cstack start` to define or resume a goal, `$cstack continue` to resume
+from the handoff, and `$cstack next` for a recommendation. `$cstack status`
+shows the current state. Use `$cstack review nutrition` or
+`$cstack-feature-review nutrition` for a cross-role feature review. Reviews
+present evidence and priorities for discussion before implementation.
 
-From GitHub after publishing:
+The CLI provides read-only guidance with `cherkani-stack help`, `status`,
+`next`, and `continue`. `cherkani-stack start "Outcome"` records a goal
+when no conflicting shared goal exists. `cherkani-stack review nutrition`
+prints review guidance. Browser investigation requires the Codex skill.
 
-```bash
-npx --yes github:Cherkani/cherkani-stack setup
+Run setup again after updating the checkout to install the new skill aliases.
+
+## Install and configure profiles
+
+Cherkani Stack manages `codex1`, `code1`, and `codex-desktop1` for each profile. Repeat with any positive account count. Codex and Visual Studio Code must be installed separately. The setup requires Node 18 or newer.
+
+From a local checkout run the installer for your platform.
+
+```sh
+./install.sh --count 2 --color '#2563EB' --color '#9333EA'
 ```
 
-Or from a local checkout:
-
-```bash
-node bin/cherkani-stack.mjs setup
+```powershell
+.\install.ps1 --count 2 --color "#2563EB" --color "#9333EA"
 ```
 
-For automation:
+For the guided installer, run without arguments.
 
-```bash
-node bin/cherkani-stack.mjs setup --count 2
+```sh
+./install.sh
 ```
 
-To configure profiles and sign them in one at a time using the official Codex
-device-login flow:
-
-```bash
-cherkani-stack setup --count 3 --login
+```powershell
+.\install.ps1
 ```
 
-The installer shows the login instructions for `codex1`, waits until that
-profile finishes, then continues to `codex2` and `codex3`. Follow the URL and
-code shown by Codex in your browser or terminal. Cherkani never reads, stores,
-or prints authentication codes. If device login is unavailable for an account,
-run its launcher manually, for example `codex1 login`.
+The wizard asks whether to refresh or add profiles when an installation exists, whether to choose colors, whether to change the detected desktop app path, whether to sign in, whether to open the Multi Codex desktop wizard, and whether to apply the plan. Press Enter to accept a default. Cancel at the final prompt to leave the installation unchanged. For unattended setup, pass `--count N` or `--add N` and optional `--color`, `--desktop` and `--login` flags. `--yes` refreshes the existing count without questions.
 
-To keep an existing account and add one new isolated profile:
+### Setup progress and logs
 
-```bash
-cherkani-stack setup --add 1
+Setup displays each configuration step and writes a local log under
+`~/.codex_shared/cherkani-stack/logs/` (or the configured
+`CHERKANI_SHARED_HOME`). Logs contain installer events and errors. Interactive
+answers and sign-in output are excluded.
+
+From another terminal, inspect or follow the latest setup run.
+
+```sh
+cherkani-stack setup-log
+cherkani-stack setup-log --follow
 ```
 
-This preserves the existing profile as `codex1`, adds `codex2`, refreshes the
-Cherkani instructions, and does not re-authenticate the existing account. To
-sign in only the newly added profile, use:
+Press Ctrl+C to stop following the log. This leaves the installer running.
+The installer runs in the foreground. If you started it with shell job control,
+use `jobs -l` in that shell to see its background jobs.
 
-```bash
-cherkani-stack setup --add 1 --login
+You can also run the CLI directly.
+
+```sh
+node bin/cherkani-stack.mjs setup --count 2 --color '#2563EB' --color '#9333EA'
 ```
+
+After installing the package, the same command is `cherkani-stack setup --count 2`. On Windows use double quotes around hex colors. Setup preserves existing profile homes recorded by Stack, and adopts `~/.codex1`, `~/.codex2`, etc. when present on first setup. Existing launcher files are backed up with `.cherkani-backup` before replacement. Review the setup output and keep your profile data backed up.
+
+Sign in separately using `codex1 login` and `codex2 login`, or add `--login` to setup to use the official device login flow. Sign in to the desired accounts in each `codeN` and `codex-desktopN` window. VS Code uses separate settings and extension directories. Desktop launch requires the official app and its CLI support for a separate user data directory. Linux detects `/usr/bin/chatgpt`; on other installations specify `--desktop /path/to/app` or set `CHERKANI_CODEX_DESKTOP`. On macOS use the `.app` path. Windows and macOS desktop launch behavior requires verification on those systems.
+
+```sh
+cherkani-stack setup --add 1        # keep existing profiles and add one
+cherkani-stack setup                # refresh setup using the existing count
+cherkani-stack profile list
+cherkani-stack profile color 2 '#16A34A'
+cherkani-stack profile launch code 2
+cherkani-stack profile launch desktop 2
+```
+
+Colors accept a hex value or blue, purple, teal, orange, pink, green, red or yellow. They set VS Code title and activity bar colors and Linux launcher icons. Existing VS Code JSON with comments must be edited in VS Code when changing colors. Linux also creates desktop entries with colored numbered icons. Icon filenames include the color to refresh desktop-shell caches when setup changes them. If GNOME still shows an old icon, log out and back in, then open the Cherkani launcher. Colors apply to Cherkani launcher icons and the separate VS Code profiles. The official Codex desktop app retains its own window theme and icon. On macOS and Windows use the generated command launchers. Add `~/.local/bin` to PATH on Linux and macOS, or `~/cherkani-stack/bin` on Windows.
+
+### Multi Codex desktop manager
+
+The guided installer offers to open the Multi Codex wizard after Stack setup.
+It detects the existing desktop manager and uses its existing profiles, colors
+and chat/memory sharing settings. In the wizard choose full setup, edit a
+profile, view details, add/remove a profile, or manage sharing. The desktop
+manager and Stack's numbered launchers have separate configuration files.
+
+```sh
+cherkani-stack desktop                 # open the desktop wizard
+cherkani-stack desktop list            # show profiles and colors
+cherkani-stack desktop doctor          # check installation
+cherkani-stack desktop icon 1 '#0474BA'
+cherkani-stack desktop icon 2 '#F17720'
+```
+
+The complete manager source and license are included in
+`vendor/multi-codex-app`. No separate source checkout is required. An installed
+manager can run without Go. For a fresh desktop installation or to build the
+bundled source, install Go 1.24 or newer on PATH and run:
+
+```sh
+cherkani-stack desktop build
+```
+
+The build opens the bundled wizard. To install the rebuilt executable, choose
+**Full setup**, retain your existing profile count and settings, then apply.
+On macOS, building the native helper also requires Xcode command-line tools.
+Linux requires `xdg-mime` and Python 3 with Tk for the callback chooser. Desktop
+launching and callback routing are experimental on Linux and Windows. Install
+the Codex desktop app separately. For unattended Stack setup, `--count`,
+`--add` and `--yes` skip the desktop wizard.
+
+Stack also shares credential-free session handoff files through its shared
+sessions folder. For live chat and memory sharing, use the Multi Codex wizard.
+Codex threads remain tied to their original accounts. Review
+[the bundled source notes](vendor/multi-codex-app/CHERKANI-NOTES.md) for attribution.
 
 Create or list a shared, credential-free session handoff:
 
