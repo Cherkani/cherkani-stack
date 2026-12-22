@@ -94,18 +94,62 @@ async function setup({ count: requestedCount, add: requestedAdd, nonInteractive 
     for (let i = 1; existsSync(join(homedir(), `.codex${i}`)); i++) previousProfiles.push({name:`codex${i}`,home:join(homedir(), `.codex${i}`)});
     if (!previousProfiles.length && existsSync(DEFAULT_HOME)) previousProfiles = [{ name: "codex1", home: DEFAULT_HOME }];
   }
+  if (requestedCount !== undefined && (!Number.isSafeInteger(count) || count < 1)) throw new Error("--count must be a positive integer.");
+  if (requestedAdd !== undefined && (!Number.isSafeInteger(add) || add < 1)) throw new Error("--add must be a positive integer.");
+  if (requestedCount !== undefined && requestedAdd !== undefined) throw new Error("Choose --count or --add, not both.");
   if (!count && add) count = previousProfiles.length + add;
-  if (!count && rl) count = Number((await rl.question(`How many profiles? [${previousProfiles.length || 1}] `)).trim() || previousProfiles.length || 1);
-  if (rl && Number.isSafeInteger(count) && count > 0 && !colors.length) {
-    for (let i=1; i<=count; i++) {
-      const answer=(await rl.question(`Profile ${i} color (hex or name, Enter to keep default): `)).trim();
-      colors.push(answer || previousProfiles[i-1]?.color || ["#2563EB","#9333EA","#0D9488","#EA580C","#DB2777"][(i-1)%5]);
-    }
+  if (!count && !rl) count = previousProfiles.length || 1;
+  if (rl) {
+    if (!input.isTTY) { rl.close(); throw new Error("Interactive setup needs a terminal. Use --count N or --add N for automation."); }
+    const ask = async (question, fallback = "") => (await rl.question(question)).trim() || fallback;
+    const number = async (question, fallback, minimum = 1) => {
+      for (;;) {
+        const value = Number(await ask(question, String(fallback)));
+        if (Number.isSafeInteger(value) && value >= minimum) return value;
+        console.log(`Enter a whole number of at least ${minimum}.`);
+      }
+    };
+    try {
+      console.log("\nCherkani Stack setup");
+      if (previousProfiles.length) {
+        console.log(`Found ${previousProfiles.length} existing profile(s).\n1. Refresh existing profiles\n2. Add profiles\n3. Set total profile count\n4. Cancel`);
+        let choice;
+        do { choice = await ask("Choose an option [1]: ", "1"); } while (!["1","2","3","4"].includes(choice));
+        if (choice === "4") { console.log("Setup cancelled."); return; }
+        if (choice === "1") count = previousProfiles.length;
+        if (choice === "2") count = previousProfiles.length + await number("How many profiles to add [1]: ", 1);
+        if (choice === "3") count = await number(`Total profiles [${previousProfiles.length}]: `, previousProfiles.length, previousProfiles.length);
+      } else count = await number("How many profiles? [1]: ", 1);
+      if (!colors.length) {
+        const changeColors = await ask("Choose profile colors? [y/N]: ", "n");
+        if (/^y(es)?$/i.test(changeColors)) {
+          for (let i=1; i<=count; i++) {
+            for (;;) {
+              const answer = await ask(`Profile ${i} color (hex or name, Enter for default): `);
+              try { colors.push(answer ? colorValue(answer) : undefined); break; }
+              catch (error) { console.log(error.message); }
+            }
+          }
+        }
+      }
+      if (!desktop) {
+        let saved; try { saved = (await readProfiles()).desktopPath; } catch {}
+        const detected = saved || defaultDesktop();
+        const choice = await ask(`Change desktop app path${detected ? ` (${detected})` : ""} [y/N]: `, "n");
+        if (/^y(es)?$/i.test(choice)) {
+          desktop = await ask(`Desktop app path${detected ? ` [${detected}]` : ""}: `, detected || "");
+          if (!desktop || !existsSync(desktop)) { console.log("Desktop app not found. You can set --desktop later."); desktop = saved; }
+        }
+      }
+      if (!login) login = /^y(es)?$/i.test(await ask("Sign in using Codex device login now? [y/N]: ", "n"));
+      console.log(`\nReady to configure ${count} profile(s), VS Code launchers and shared handoff files.`);
+      if (login) console.log("Codex will ask you to sign in to each selected profile.");
+      if (!/^y(es)?$/i.test(await ask("Apply setup? [y/N]: ", "n"))) { console.log("Setup cancelled."); return; }
+    } finally { rl.close(); }
   }
-  rl?.close();
   if (!Number.isSafeInteger(count) || count < 1) throw new Error("Profile count must be a positive integer.");
   if (count < previousProfiles.length) throw new Error("Setup preserves existing profiles. Choose at least the current count.");
-  colors = colors.map(colorValue);
+  colors = colors.map(value => value ? colorValue(value) : undefined);
   if (requestedAdd !== undefined && (!Number.isSafeInteger(add) || add < 1)) throw new Error("Additional profile count must be a positive integer.");
 
   await ensureDir(SHARED_HOME);
@@ -345,7 +389,7 @@ async function main() {
     }
   }
   else if (command === "review") printReview(args.join(" "));
-  else if (command === "setup" || command === "install") await setup({ count, add, login, colors, desktop, nonInteractive: Boolean(count || add) });
+  else if (command === "setup" || command === "install") await setup({ count, add, login, colors, desktop, nonInteractive: Boolean(count || add || args.includes("--yes")) });
   else if (command === "profile") {
     const [action, id, value, ...rest] = args;
     if (action === "list") console.log(JSON.stringify((await readProfiles()).profiles, null, 2));

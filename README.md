@@ -69,7 +69,19 @@ From a local checkout run the installer for your platform.
 .\install.ps1 --count 2 --color "#2563EB" --color "#9333EA"
 ```
 
-The installer also works without arguments for interactive setup. You can run the CLI directly.
+For the guided installer, run without arguments.
+
+```sh
+./install.sh
+```
+
+```powershell
+.\install.ps1
+```
+
+The wizard asks whether to refresh or add profiles when an installation exists, whether to choose colors, whether to change the detected desktop app path, whether to sign in, and whether to apply the plan. Press Enter to accept a default. Cancel at the final prompt to leave the installation unchanged. For unattended setup, pass `--count N` or `--add N` and optional `--color`, `--desktop` and `--login` flags. `--yes` refreshes the existing count without questions.
+
+You can also run the CLI directly.
 
 ```sh
 node bin/cherkani-stack.mjs setup --count 2 --color '#2563EB' --color '#9333EA'
