@@ -39,6 +39,23 @@ approval route before implementation. Specialist skills are selected for the
 actual task: UI, motion, research, backend, migrations, security, testing,
 documentation, or release.
 
+## Obsidian and specialist skills
+
+Set up a private vault and choose optional specialist skills with the guided
+commands below.
+
+```sh
+cherkani-stack workspace setup
+cherkani-stack skills setup
+cherkani-stack skills recommend "security review"
+cherkani-stack quality report
+cherkani-stack pipeline status
+```
+
+See [workspace, skills and reports](docs/workspace-and-skills.md) for
+installation, updates and verification. The [integration review](docs/skill-integration-review.md)
+explains the source choices and their tradeoffs. No personal vault is bundled.
+
 ## Daily CStack commands
 
 In Codex, use `$cstack help` to see where work stands and the next action.

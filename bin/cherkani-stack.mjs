@@ -5,6 +5,9 @@ import { existsSync } from "node:fs";
 import { configureLaunchers, readProfiles, manifestPath, colorValue, launchProfile, applyColor, defaultDesktop, installStackLauncher } from "./profiles.mjs";
 import { runDesktop } from "./desktop-manager.mjs";
 import { createSetupUI } from "./setup-ui.mjs";
+import { runSkills } from "./skill-manager.mjs";
+import { runWorkspace } from "./workspace-setup.mjs";
+import { runPipeline, runQuality } from "./quality-reports.mjs";
 import { projectRoot, readGuidance, printGuidance, printReview } from "./command-guidance.mjs";
 import { chmod, cp, mkdir, readFile, realpath, rm, writeFile, symlink } from "node:fs/promises";
 import { createInterface } from "node:readline/promises";
@@ -84,6 +87,8 @@ async function configureProfile(name, profileHome, sharedSessions) {
 async function setup({ count: requestedCount, add: requestedAdd, nonInteractive = false, login = false, colors = [], desktop } = {}, ui) {
   const rl = nonInteractive ? null : createInterface({ input, output });
   let openDesktop = false;
+  let openWorkspace = false;
+  let openSkills = false;
   let count = Number(requestedCount || 0);
   const add = Number(requestedAdd || 0);
   const sharedRoot = join(SHARED_HOME, "cherkani-stack");
@@ -161,8 +166,10 @@ async function setup({ count: requestedCount, add: requestedAdd, nonInteractive 
       }
       if (!login) login = await yesNo("Sign in using Codex device login now? [y/N]: ");
       openDesktop = await yesNo("Open Multi Codex desktop setup after this? [Y/n]: ", "y");
+      openWorkspace = await yesNo("Set up an Obsidian workspace after setup? [y/N]: ");
+      openSkills = await yesNo("Choose optional specialist skills after setup? [y/N]: ");
       ui.section(4, "Review");
-      ui.note(`Profiles: ${count}  ·  Desktop wizard: ${openDesktop ? "open after setup" : "skip"}  ·  Sign-in: ${login ? "start after setup" : "skip"}`);
+      ui.note(`Profiles: ${count}  ·  Desktop wizard: ${openDesktop ? "open" : "skip"}  ·  Sign-in: ${login ? "start" : "skip"}  ·  Obsidian: ${openWorkspace ? "set up" : "skip"}  ·  Skills: ${openSkills ? "choose" : "skip"}`);
       if (login) console.log("Codex will ask you to sign in to each selected profile.");
       if (!await yesNo("Apply setup? [y/N]: ")) return { cancelled: true };
     } catch (error) {
@@ -219,6 +226,14 @@ async function setup({ count: requestedCount, add: requestedAdd, nonInteractive 
   if (openDesktop) {
     ui.step("Opening Multi Codex desktop wizard");
     await runDesktop(["wizard"]);
+  }
+  if (openWorkspace) {
+    ui.step("Opening Obsidian workspace setup");
+    await runWorkspace(["setup"]);
+  }
+  if (openSkills) {
+    ui.step("Opening specialist skill selection");
+    await runSkills(["setup"]);
   }
   return { cancelled: false };
 }
@@ -481,6 +496,10 @@ async function main() {
   }
   else if (command === "review") printReview(args.join(" "));
   else if (command === "setup" || command === "install") await runSetup({ count, add, login, colors, desktop, nonInteractive: Boolean(count || add || args.includes("--yes")) });
+  else if (command === "skills") await runSkills(args);
+  else if (command === "workspace") await runWorkspace(args);
+  else if (command === "pipeline") await runPipeline(args);
+  else if (command === "quality") await runQuality(args);
   else if (command === "setup-log") await showSetupLog(args.includes("--follow"));
   else if (command === "desktop") await runDesktop(args);
   else if (command === "profile") {
@@ -509,7 +528,7 @@ async function main() {
   else if (command === "goal") await goal(args[0] || "status", args.slice(1).join(" "));
   else if (command === "phase") await phase(args[0]);
   else if (command === "doctor") console.log(JSON.stringify({ root: ROOT, sharedHome: SHARED_HOME, defaultHome: DEFAULT_HOME, node: process.version, platform: platform() }, null, 2));
-  else { console.log("Usage: cherkani-stack [help|start|status|next|continue|review|setup|install|setup-log|profile|desktop|multi-codex|begin|verify|finish|doctor|session|goal|phase] [--count N] [--add N] [--login]"); process.exitCode = 1; }
+  else { console.log("Usage: cherkani-stack [help|start|status|next|continue|review|setup|install|setup-log|workspace|skills|pipeline|quality|profile|desktop|multi-codex|begin|verify|finish|doctor|session|goal|phase] [--count N] [--add N] [--login]"); process.exitCode = 1; }
 }
 
 main().catch((error) => { console.error(`cherkani-stack: ${error.message}`); process.exitCode = 1; });

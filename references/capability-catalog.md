@@ -3,6 +3,13 @@
 Cherkani Stack owns the goal and lifecycle. Specialist skills are focused
 workers selected for the current phase; they do not create a competing router.
 
+## Optional specialist sources
+
+Use the pinned catalog in `docs/skill-sources.json` and the routing guidance in
+`references/specialist-routing.md`. Discover with `cherkani-stack skills
+recommend "<task>"`. Install only the relevant reviewed skill. See
+`docs/workspace-and-skills.md` for setup, updates and reports.
+
 ## Research and product thinking
 
 Use `interview-me` when intent is unclear, `idea-refine` for divergent and

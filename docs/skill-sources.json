@@ -1,0 +1,156 @@
+{
+  "vercel": {
+    "repo": "vercel-labs/skills",
+    "commit": "248fea646fa7fdc2ebee05b7c083550047bc884b",
+    "branch": "main",
+    "category": "discovery",
+    "license": "MIT",
+    "description": "Community discovery and skill management",
+    "skills": {
+      "find-skills": "skills/find-skills/SKILL.md"
+    }
+  },
+  "claude-mem": {
+    "repo": "claude-mem/claude-mem",
+    "commit": "391599310277ab6d8dd78a38f6d04a3552b952b7",
+    "branch": "main",
+    "category": "memory",
+    "license": "NOASSERTION",
+    "description": "External observer service; privacy and cost review required",
+    "skills": {}
+  },
+  "ponytail": {
+    "repo": "DietrichGebert/ponytail",
+    "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+    "branch": "main",
+    "category": "simplify",
+    "license": "MIT",
+    "description": "Small complete changes and simplification",
+    "skills": {
+      "ponytail": "skills/ponytail/SKILL.md",
+      "ponytail-review": "skills/ponytail-review/SKILL.md"
+    }
+  },
+  "superpowers": {
+    "repo": "obra/superpowers",
+    "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+    "branch": "main",
+    "category": "testing",
+    "license": "MIT",
+    "description": "Debugging and focused verification",
+    "skills": {
+      "systematic-debugging": "skills/systematic-debugging/SKILL.md",
+      "test-driven-development": "skills/test-driven-development/SKILL.md",
+      "verification-before-completion": "skills/verification-before-completion/SKILL.md"
+    }
+  },
+  "matt": {
+    "repo": "mattpocock/skills",
+    "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+    "branch": "main",
+    "category": "engineering",
+    "license": "MIT",
+    "description": "Engineering review and domain modeling",
+    "skills": {
+      "code-review": "skills/engineering/code-review/SKILL.md",
+      "diagnosing-bugs": "skills/engineering/diagnosing-bugs/SKILL.md",
+      "domain-modeling": "skills/engineering/domain-modeling/SKILL.md",
+      "tdd": "skills/engineering/tdd/SKILL.md"
+    }
+  },
+  "cloudflare": {
+    "repo": "cloudflare/security-audit-skill",
+    "commit": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f",
+    "branch": "main",
+    "category": "security",
+    "license": "MIT",
+    "description": "Security guidance and evidence-based audits",
+    "skills": {
+      "security-audit": "skills/security-audit/SKILL.md"
+    }
+  },
+  "archify": {
+    "repo": "tt-a1i/archify",
+    "commit": "bca5338f3ebe355b2c99fa9d6012dd661fe83450",
+    "branch": "main",
+    "category": "architecture",
+    "license": "Apache-2.0",
+    "description": "Architecture diagrams and PR walkthroughs",
+    "skills": {
+      "archify": "archify/SKILL.md",
+      "archify-pr": "archify-pr/SKILL.md"
+    }
+  },
+  "hyperframes": {
+    "repo": "heygen-com/hyperframes",
+    "commit": "1be90384bc2d82275a4b9793c113a2115384e653",
+    "branch": "main",
+    "category": "video",
+    "license": "Apache-2.0",
+    "description": "Video composition and motion",
+    "skills": {
+      "hyperframes": "skills/hyperframes/SKILL.md"
+    }
+  },
+  "ui-pro-max": {
+    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "commit": "9e49c6c9fe950f558a5f0806ad02ff81a6f61227",
+    "branch": "main",
+    "category": "design",
+    "license": "MIT",
+    "description": "Design systems and UI guidance",
+    "skills": {
+      "design": "cli/assets/skills/design/SKILL.md",
+      "design-system": "cli/assets/skills/design-system/SKILL.md",
+      "ui-styling": "cli/assets/skills/ui-styling/SKILL.md"
+    }
+  },
+  "hallmark": {
+    "repo": "Nutlope/hallmark",
+    "commit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+    "branch": "main",
+    "category": "design",
+    "license": "MIT",
+    "description": "Visual critique for generic UI",
+    "skills": {
+      "hallmark": "skills/hallmark/SKILL.md"
+    }
+  },
+  "unslop": {
+    "repo": "heydamir/unslop",
+    "commit": "7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd",
+    "branch": "main",
+    "category": "design",
+    "license": "CC-BY-4.0",
+    "description": "Interface refinement with attribution",
+    "skills": {
+      "unslop": "skills/unslop/SKILL.md"
+    }
+  },
+  "impeccable": {
+    "repo": "pbakaus/impeccable",
+    "commit": "e5dff61ece40654c2c8e7eb0b8149eab3c3b25f7",
+    "branch": "main",
+    "category": "design",
+    "license": "Apache-2.0",
+    "description": "Design critique and polish",
+    "skills": {
+      "impeccable": "plugin/skills/impeccable/SKILL.md"
+    }
+  },
+  "gstack": {
+    "repo": "garrytan/gstack",
+    "commit": "7a96b7f1c4ceb4474318f07cd7f5f41dbb9e4f33",
+    "branch": "main",
+    "category": "delivery",
+    "license": "MIT",
+    "description": "Review, QA, build and release workflows",
+    "skills": {
+      "review": "review/SKILL.md",
+      "qa": "qa/SKILL.md",
+      "build-check": "build-check/SKILL.md",
+      "canary": "canary/SKILL.md",
+      "gstack-ship": "ship/SKILL.md"
+    }
+  }
+}

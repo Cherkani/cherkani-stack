@@ -16,12 +16,12 @@ Migrated capabilities:
 
 Removed from active discovery:
 
-- `/home/pc/.codex_shared/skills/cstack`
-- `/home/pc/.codex_shared/skills/gstack`
+- `~/.codex_shared/skills/cstack`
+- `~/.codex_shared/skills/gstack`
 
 Recoverable archive:
 
-`/home/pc/.codex_shared/cherkani-stack-archive/20261009-legacy-cstack-gstack`
+`~/.codex_shared/cherkani-stack-archive/20261009-legacy-cstack-gstack`
 
 Validation completed:
 

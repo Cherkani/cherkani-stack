@@ -35,6 +35,15 @@ Founder brief → CEO review → Context → Spec → Taste → Architecture →
 Every phase has an entry condition, an artifact, an exit check, and a suggested
 next action. A task is not complete merely because code was written.
 
+## Specialist skills and workspace
+
+For unfamiliar tasks, consult `references/specialist-routing.md` and use
+`cherkani-stack skills recommend "<task>"` when the catalog can help. Load
+only the relevant installed skill. Use independent agents for bounded review
+when requested and supported. Keep evidence and approvals with the coordinator.
+Use `cherkani-stack workspace` for the optional private Obsidian workspace.
+Do not copy personal notes, credentials or patient data into the repository.
+
 ## Mandatory session startup
 
 For every substantive task, use `references/task-execution.md` to select the
