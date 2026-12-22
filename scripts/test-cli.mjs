@@ -1,9 +1,10 @@
+import { fileURLToPath } from "node:url";
 import { strict as assert } from "node:assert";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 const packageJson = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
 assert.equal(packageJson.bin["cherkani-stack"], "bin/cherkani-stack.mjs");
 assert(existsSync(join(root, "AGENTS.md")));

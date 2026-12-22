@@ -1,4 +1,14 @@
+## Profile setup and Multi Codex source
+
+Added portable profile launchers, isolated VS Code data, configurable colors, desktop launch support, and a bundled Multi Codex source snapshot. Existing profile homes and launchers are preserved or backed up during setup. Desktop launch still depends on platform support.
+
 # Cherkani Stack Changelog
+
+## 2026-12-22
+
+- Added reusable poster and image prompting guidance with product cover examples.
+- Recorded the selected FluentFlow, Melos, LifeFlow and WeRespond visual directions.
+- Extended visual preferences to future concepts and added a GStack-inspired review checklist.
 
 ## 2026-12-21
 

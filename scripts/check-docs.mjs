@@ -1,8 +1,9 @@
+import { fileURLToPath } from "node:url";
 import { strict as assert } from "node:assert";
 import { access, readdir, readFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 
-const root = resolve(new URL("..", import.meta.url).pathname);
+const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const required = [
   "references/documentation-integration.md",
   "docs/SOURCES.md",

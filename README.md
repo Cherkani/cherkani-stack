@@ -55,57 +55,49 @@ prints review guidance. Browser investigation requires the Codex skill.
 
 Run setup again after updating the checkout to install the new skill aliases.
 
-## Install and configure Codex
+## Install and configure profiles
 
-The installer asks how many isolated Codex profiles/accounts to configure. It
-creates `codex1`, `codex2`, and matching `code1`, `code2` launchers as needed.
-Authentication and Codex history remain isolated per profile; only safe session
-handoffs are shared.
+Cherkani Stack manages `codex1`, `code1`, and `codex-desktop1` for each profile. Repeat with any positive account count. Codex and Visual Studio Code must be installed separately. The setup requires Node 18 or newer.
 
-From GitHub after publishing:
+From a local checkout run the installer for your platform.
 
-```bash
-npx --yes github:Cherkani/cherkani-stack setup
+```sh
+./install.sh --count 2 --color '#2563EB' --color '#9333EA'
 ```
 
-Or from a local checkout:
-
-```bash
-node bin/cherkani-stack.mjs setup
+```powershell
+.\install.ps1 --count 2 --color "#2563EB" --color "#9333EA"
 ```
 
-For automation:
+The installer also works without arguments for interactive setup. You can run the CLI directly.
 
-```bash
-node bin/cherkani-stack.mjs setup --count 2
+```sh
+node bin/cherkani-stack.mjs setup --count 2 --color '#2563EB' --color '#9333EA'
 ```
 
-To configure profiles and sign them in one at a time using the official Codex
-device-login flow:
+After installing the package, the same command is `cherkani-stack setup --count 2`. On Windows use double quotes around hex colors. Setup preserves existing profile homes recorded by Stack, and adopts `~/.codex1`, `~/.codex2`, etc. when present on first setup. Existing launcher files are backed up with `.cherkani-backup` before replacement. Review the setup output and keep your profile data backed up.
 
-```bash
-cherkani-stack setup --count 3 --login
+Sign in separately using `codex1 login` and `codex2 login`, or add `--login` to setup to use the official device login flow. Sign in to the desired accounts in each `codeN` and `codex-desktopN` window. VS Code uses separate settings and extension directories. Desktop launch requires the official app and its CLI support for a separate user data directory. Linux detects `/usr/bin/chatgpt`; on other installations specify `--desktop /path/to/app` or set `CHERKANI_CODEX_DESKTOP`. On macOS use the `.app` path. Windows and macOS desktop launch behavior requires verification on those systems.
+
+```sh
+cherkani-stack setup --add 1        # keep existing profiles and add one
+cherkani-stack setup                # refresh setup using the existing count
+cherkani-stack profile list
+cherkani-stack profile color 2 '#16A34A'
+cherkani-stack profile launch code 2
+cherkani-stack profile launch desktop 2
 ```
 
-The installer shows the login instructions for `codex1`, waits until that
-profile finishes, then continues to `codex2` and `codex3`. Follow the URL and
-code shown by Codex in your browser or terminal. Cherkani never reads, stores,
-or prints authentication codes. If device login is unavailable for an account,
-run its launcher manually, for example `codex1 login`.
+Colors accept a hex value or blue, purple, teal, orange, pink, green, red or yellow. They set VS Code title and activity bar colors and Linux launcher icons. Existing VS Code JSON with comments must be edited in VS Code when changing colors. Linux also creates desktop entries. On macOS and Windows use the generated command launchers. Add `~/.local/bin` to PATH on Linux and macOS, or `~/cherkani-stack/bin` on Windows.
 
-To keep an existing account and add one new isolated profile:
+Stack shares session handoff files through its shared sessions folder. Account credentials stay separate. For live chat and memory sharing and conversation handoffs, the Multi Codex source is included in `vendor/multi-codex-app` with attribution and platform documentation. Its manager uses a separate configuration and requires Go 1.24 to run from source:
 
-```bash
-cherkani-stack setup --add 1
+```sh
+cherkani-stack multi-codex share
+cherkani-stack multi-codex copy THREAD_UUID 2 --prepare
 ```
 
-This preserves the existing profile as `codex1`, adds `codex2`, refreshes the
-Cherkani instructions, and does not re-authenticate the existing account. To
-sign in only the newly added profile, use:
-
-```bash
-cherkani-stack setup --add 1 --login
-```
+The bundled manager can copy visible local text into a new CLI session. Codex threads remain tied to their original accounts. Desktop one-click copying is unavailable. Review [the bundled source notes](vendor/multi-codex-app/CHERKANI-NOTES.md) before redistribution.
 
 Create or list a shared, credential-free session handoff:
 

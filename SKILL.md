@@ -43,6 +43,8 @@ skills without inheriting redundant parent routing.
 These are agent instructions. The matching CLI commands provide state or
 guidance and do not perform browser investigation or implementation.
 
+- For poster, cover, thumbnail and image-prompt requests, read `references/visual-prompting.md`. Use the image-generation skill or tool when relevant. In Codex, `$cstack poster <project>` can request this route.
+
 ## Non-negotiables
 
 - Follow the user's explicit approvals and project rules.

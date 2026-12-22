@@ -1,15 +1,17 @@
 #!/usr/bin/env node
+import { fileURLToPath } from "node:url";
 
 import { existsSync } from "node:fs";
+import { configureLaunchers, readProfiles, manifestPath, colorValue, launchProfile, applyColor, defaultDesktop, installStackLauncher } from "./profiles.mjs";
 import { projectRoot, readGuidance, printGuidance, printReview } from "./command-guidance.mjs";
-import { chmod, cp, mkdir, readFile, rm, writeFile, symlink } from "node:fs/promises";
+import { chmod, cp, mkdir, readFile, realpath, rm, writeFile, symlink } from "node:fs/promises";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 import { spawnSync } from "node:child_process";
 import { homedir, platform } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
-const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "..");
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SHARED_HOME = process.env.CHERKANI_SHARED_HOME || join(homedir(), ".codex_shared");
 const DEFAULT_HOME = process.env.CODEX_HOME || join(homedir(), ".codex");
 const START = "<!-- cherkani-stack:start -->";
@@ -44,20 +46,8 @@ async function linkOrCreate(target, source) {
   catch { await ensureDir(target); }
 }
 
-async function createLauncher(file, command, profileHome) {
-  await ensureDir(dirname(file));
-  if (platform() === "win32") {
-    const target = `${file}.cmd`;
-    await writeFile(target, `@echo off\nset "CODEX_HOME=${profileHome}"\n${command} %*\n`, "utf8");
-    return target;
-  }
-  await writeFile(file, `#!/usr/bin/env sh\nexport CODEX_HOME='${profileHome.replaceAll("'", "'\\''")}'\nexec ${command} "$@"\n`, "utf8");
-  await chmod(file, 0o755);
-  return file;
-}
-
 function loginProfiles(profiles) {
-  const command = platform() === "win32" ? "codex.cmd" : "codex";
+  const command = platform() === "win32" ? "codex.exe" : "codex";
   for (const profile of profiles) {
     console.log(`\n=== Sign in to ${profile.name} ===`);
     console.log("Follow the official Codex device-login instructions shown below. Cherkani does not read or store your code or credentials.");
@@ -74,18 +64,22 @@ function loginProfiles(profiles) {
 async function configureProfile(name, profileHome, sharedSessions) {
   await ensureDir(profileHome);
   const installedSkill = join(profileHome, "skills", "cherkani-stack");
-  await copyDir(join(ROOT, "skills", "cherkani-stack"), installedSkill);
+  // Existing installations may link the skill directly to this checkout.
+  const linkedCheckout = existsSync(installedSkill) && await realpath(installedSkill) === await realpath(ROOT);
+  if (!linkedCheckout) {
+    await copyDir(join(ROOT, "skills", "cherkani-stack"), installedSkill);
+    await copyDir(join(ROOT, "references"), join(installedSkill, "references"));
+    await removeStaleReferences(join(installedSkill, "references"));
+  }
   for (const name of ["cstack", "cstack-feature-review"]) {
     await copyDir(join(ROOT, "skills", name), join(profileHome, "skills", name));
   }
-  await copyDir(join(ROOT, "references"), join(installedSkill, "references"));
-  await removeStaleReferences(join(installedSkill, "references"));
   await writeManaged(join(profileHome, "AGENTS.md"), await readFile(join(ROOT, "AGENTS.md"), "utf8"));
   await linkOrCreate(join(profileHome, "shared-sessions"), sharedSessions);
   return { name, home: profileHome };
 }
 
-async function setup({ count: requestedCount, add: requestedAdd, nonInteractive = false, login = false } = {}) {
+async function setup({ count: requestedCount, add: requestedAdd, nonInteractive = false, login = false, colors = [], desktop } = {}) {
   const rl = nonInteractive ? null : createInterface({ input, output });
   let count = Number(requestedCount || 0);
   const add = Number(requestedAdd || 0);
@@ -96,12 +90,23 @@ async function setup({ count: requestedCount, add: requestedAdd, nonInteractive 
     try { previousProfiles = JSON.parse(await readFile(installFile, "utf8")).profiles || []; }
     catch { previousProfiles = []; }
   }
-  if (!previousProfiles.length && existsSync(DEFAULT_HOME)) previousProfiles = [{ name: "codex1", home: DEFAULT_HOME }];
+  if (!previousProfiles.length) {
+    for (let i = 1; existsSync(join(homedir(), `.codex${i}`)); i++) previousProfiles.push({name:`codex${i}`,home:join(homedir(), `.codex${i}`)});
+    if (!previousProfiles.length && existsSync(DEFAULT_HOME)) previousProfiles = [{ name: "codex1", home: DEFAULT_HOME }];
+  }
   if (!count && add) count = previousProfiles.length + add;
-  if (!count && rl) count = Number((await rl.question("How many Codex profiles/accounts should Cherkani Stack configure? [1] ")).trim() || "1");
+  if (!count && rl) count = Number((await rl.question(`How many profiles? [${previousProfiles.length || 1}] `)).trim() || previousProfiles.length || 1);
+  if (rl && Number.isSafeInteger(count) && count > 0 && !colors.length) {
+    for (let i=1; i<=count; i++) {
+      const answer=(await rl.question(`Profile ${i} color (hex or name, Enter to keep default): `)).trim();
+      colors.push(answer || previousProfiles[i-1]?.color || ["#2563EB","#9333EA","#0D9488","#EA580C","#DB2777"][(i-1)%5]);
+    }
+  }
   rl?.close();
-  if (!Number.isInteger(count) || count < 1 || count > 20) throw new Error("Profile count must be an integer from 1 to 20.");
-  if (add && (!Number.isInteger(add) || add < 1 || previousProfiles.length + add > 20)) throw new Error("Additional profile count must keep the total between 1 and 20.");
+  if (!Number.isSafeInteger(count) || count < 1) throw new Error("Profile count must be a positive integer.");
+  if (count < previousProfiles.length) throw new Error("Setup preserves existing profiles. Choose at least the current count.");
+  colors = colors.map(colorValue);
+  if (requestedAdd !== undefined && (!Number.isSafeInteger(add) || add < 1)) throw new Error("Additional profile count must be a positive integer.");
 
   await ensureDir(SHARED_HOME);
   const sharedSessions = join(sharedRoot, "shared-sessions");
@@ -121,16 +126,18 @@ async function setup({ count: requestedCount, add: requestedAdd, nonInteractive 
   for (let index = 1; index <= count; index += 1) {
     const name = `codex${index}`;
     const existing = previousProfiles[index - 1];
-    const profileHome = existing?.home || (index === 1 && count === 1 ? DEFAULT_HOME : join(homedir(), name));
-    profiles.push(await configureProfile(name, profileHome, sharedSessions));
+    const legacyHome = join(homedir(), `.codex${index}`);
+    const profileHome = existing?.home || (existsSync(legacyHome) ? legacyHome : index === 1 ? DEFAULT_HOME : join(homedir(), name));
+    if (colors[index-1]) await applyColor(index, colors[index-1], true);
+    const configured = await configureProfile(name, profileHome, sharedSessions);
+    profiles.push(await configureLaunchers({ ...configured, color: colors[index-1] || existing?.color }, index));
   }
 
   const binDir = platform() === "win32" ? join(homedir(), "cherkani-stack", "bin") : join(homedir(), ".local", "bin");
-  for (const profile of profiles) {
-    await createLauncher(join(binDir, profile.name), "codex", profile.home);
-    await createLauncher(join(binDir, `code${profile.name.slice(5)}`), "code", profile.home);
-  }
-  await writeFile(join(sharedRoot, "install.json"), `${JSON.stringify({ version: "0.1.0", profiles, sharedSessions, installedAt: new Date().toISOString() }, null, 2)}\n`, "utf8");
+  let previousDesktop;
+  try { previousDesktop = (await readProfiles()).desktopPath; } catch {}
+  await installStackLauncher();
+  await writeFile(manifestPath, `${JSON.stringify({ version: "0.2.0", profiles, desktopPath: desktop || previousDesktop || defaultDesktop(), sharedSessions, installedAt: new Date().toISOString() }, null, 2)}\n`, "utf8");
 
   console.log(`Configured Cherkani Stack for ${count} Codex profile${count === 1 ? "" : "s"}.`);
   for (const profile of profiles) console.log(`  ${profile.name}: ${profile.home}`);
@@ -320,6 +327,9 @@ async function main() {
   const addIndex = args.indexOf("--add");
   const add = addIndex >= 0 ? args[addIndex + 1] : undefined;
   const login = args.includes("--login");
+  const colors = args.flatMap((arg,i) => arg === "--color" ? [args[i+1]] : []);
+  const desktopIndex = args.indexOf("--desktop");
+  const desktop = desktopIndex >= 0 ? args[desktopIndex+1] : undefined;
   if (["help", "--help", "-h", "status", "next", "continue"].includes(command)) {
     printGuidance(await readGuidance(goalFile()), ["--help", "-h"].includes(command) ? "help" : command);
   }
@@ -335,7 +345,26 @@ async function main() {
     }
   }
   else if (command === "review") printReview(args.join(" "));
-  else if (command === "setup" || command === "install") await setup({ count, add, login, nonInteractive: Boolean(count || add) });
+  else if (command === "setup" || command === "install") await setup({ count, add, login, colors, desktop, nonInteractive: Boolean(count || add) });
+  else if (command === "profile") {
+    const [action, id, value, ...rest] = args;
+    if (action === "list") console.log(JSON.stringify((await readProfiles()).profiles, null, 2));
+    else if (action === "launch") await launchProfile(id, value, rest);
+    else if (action === "color") {
+      const manifest = await readProfiles(); const p = manifest.profiles[Number(id)-1];
+      if (!p || p.name !== `codex${id}`) throw new Error("Unknown profile.");
+      p.color = colorValue(value);
+      await applyColor(Number(id), p.color, true);
+      await configureLaunchers(p, Number(id));
+      await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+      console.log(`Profile ${id} color set to ${p.color}. Launchers and VS Code colors updated.`);
+    } else throw new Error("Usage: cherkani-stack profile list|color ID COLOR|launch codex|code|desktop ID [args]");
+  }
+  else if (command === "multi-codex") {
+    const result = spawnSync("go", ["run", "./cmd/multi-codex-app", ...args], {cwd:join(ROOT,"vendor","multi-codex-app"),stdio:"inherit"});
+    if (result.error) throw new Error("The bundled Multi Codex source requires Go 1.24 or newer.");
+    if (result.status !== 0) process.exitCode = result.status || 1;
+  }
   else if (command === "begin") await begin(args);
   else if (command === "verify") await verify(args);
   else if (command === "finish") await finish(args);
@@ -343,7 +372,7 @@ async function main() {
   else if (command === "goal") await goal(args[0] || "status", args.slice(1).join(" "));
   else if (command === "phase") await phase(args[0]);
   else if (command === "doctor") console.log(JSON.stringify({ root: ROOT, sharedHome: SHARED_HOME, defaultHome: DEFAULT_HOME, node: process.version, platform: platform() }, null, 2));
-  else { console.log("Usage: cherkani-stack [help|start|status|next|continue|review|setup|install|begin|verify|finish|doctor|session|goal|phase] [--count N] [--add N] [--login]"); process.exitCode = 1; }
+  else { console.log("Usage: cherkani-stack [help|start|status|next|continue|review|setup|install|profile|multi-codex|begin|verify|finish|doctor|session|goal|phase] [--count N] [--add N] [--login]"); process.exitCode = 1; }
 }
 
 main().catch((error) => { console.error(`cherkani-stack: ${error.message}`); process.exitCode = 1; });

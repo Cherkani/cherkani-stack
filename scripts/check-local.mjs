@@ -1,9 +1,10 @@
+import { fileURLToPath } from "node:url";
 import { strict as assert } from "node:assert";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 function run(command, args) {
   const result = spawnSync(command, args, { cwd: root, stdio: "inherit" });
@@ -12,6 +13,7 @@ function run(command, args) {
 
 run(process.execPath, [join(root, "scripts", "test-cli.mjs")]);
 run(process.execPath, [join(root, "scripts", "test-guidance.mjs")]);
+run(process.execPath, [join(root, "scripts", "test-profiles.mjs")]);
 run(process.execPath, [join(root, "scripts", "check-docs.mjs")]);
 const entries = await readdir(join(root, "bin"));
 for (const entry of entries.filter((file) => file.endsWith(".mjs"))) run(process.execPath, ["--check", join(root, "bin", entry)]);

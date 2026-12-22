@@ -10,6 +10,7 @@ Use [task execution](task-execution.md) to size the route to the selected task.
 | vague idea | Founder brief → `interview-me` → `idea-refine` | `spec-driven-development` |
 | new feature | CEO review → Spec → Plan → Build | planning, tests, review |
 | architecture | Context → Architecture → `plan-eng-review` | `context-engineering`, security |
+| poster, cover, thumbnail, image prompt | Read visual-prompting.md → brief → generate or refine → review | image generation, product context |
 | UI/design | Choose the smallest route: reuse → build → focused QA, or Spec → Taste → Visual mock → Review → Build → Browser QA | Apple/Emil, prototype, imagegen, accessibility, QA |
 | bug | Context → investigate → Build | tests, review |
 | database/Supabase | Spec → Architecture → Supabase workflow | Postgres, security, auth/RLS |
