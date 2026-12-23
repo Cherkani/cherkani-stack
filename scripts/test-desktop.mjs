@@ -17,6 +17,11 @@ if (process.platform !== 'win32') {
     const result = spawnSync(process.execPath, [cli, 'desktop', 'icon', '2', '#F17720'], { env, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
     assert.equal(await readFile(log, 'utf8'), ['--root', join(temp, 'state'), 'icon', '2', '#F17720', ''].join('\n'));
+    for (const action of ['setup', 'wizard']) {
+      const setup = spawnSync(process.execPath, [cli, 'desktop', action], { env, encoding: 'utf8' });
+      assert.equal(setup.status, 0, setup.stderr);
+      assert.equal(await readFile(log, 'utf8'), ['--root', join(temp, 'state'), 'wizard', ''].join('\n'));
+    }
     const missing = spawnSync(process.execPath, [cli, 'desktop', 'list'], {
       env: { ...env, CHERKANI_MULTI_CODEX_BIN: join(temp, 'missing') }, encoding: 'utf8' });
     assert.notEqual(missing.status, 0);

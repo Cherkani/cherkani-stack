@@ -12,6 +12,9 @@ Added portable profile launchers, isolated VS Code data, configurable colors, de
 
 ## 2026-12-23
 
+- Named the desktop interface Cherkani Desktop Hub and added the preferred `desktop setup` alias.
+- Added a read-only link mode for existing Obsidian vaults.
+
 - Documented the solo develop-to-master release and versioning workflow.
 
 - Added advisory task sizing and recorded verification for goal completion.

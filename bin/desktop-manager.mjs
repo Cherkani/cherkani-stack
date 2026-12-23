@@ -25,19 +25,21 @@ function execute(command, args, options = {}) {
   if (result.status !== 0) throw new Error(`${command} exited with status ${result.status ?? 'unknown'}.`);
 }
 
-export async function runDesktop(args = ['wizard']) {
+export async function runDesktop(args = ['setup']) {
   const state = desktopStateRoot();
   const executable = process.env.CHERKANI_MULTI_CODEX_BIN ||
     join(state, 'bin', process.platform === 'win32' ? 'multi-codex-app.exe' : 'multi-codex-app');
-  const action = args[0] || 'wizard';
+  const action = args[0] || 'setup';
   const build = action === 'build';
-  const forwarded = build ? ['wizard', ...args.slice(1)] : args.length ? args : ['wizard'];
+  // The bundled manager calls its interactive setup 'wizard'. Keep both public names.
+  const forwarded = build ? ['wizard', ...args.slice(1)] :
+    (action === 'setup' || action === 'wizard') ? ['wizard', ...args.slice(1)] : args;
   if (!build && existsSync(executable)) {
     execute(executable, ['--root', state, ...forwarded]);
     return;
   }
   if (!build && !['wizard', 'setup'].includes(action))
-    throw new Error('Desktop manager is not installed. Run cherkani-stack desktop wizard first.');
+    throw new Error('Desktop manager is not installed. Run cherkani-stack desktop setup first.');
   const go = spawnSync('go', ['version'], { encoding: 'utf8' });
   const version = go.stdout?.match(/go(\d+)\.(\d+)/);
   if (go.status !== 0 || !version || Number(version[1]) < 1 || (Number(version[1]) === 1 && Number(version[2]) < 24))

@@ -13,7 +13,7 @@ flowchart TD
   P --> C["Codex CLI / VS Code"]
   P --> D["Desktop launchers"]
   D --> A["Installed desktop app"]
-  S --> M["Multi Codex wizard"]
+  S --> M["Cherkani Desktop Hub"]
   M --> D
   H --> P
   B --> P
@@ -24,7 +24,7 @@ supported ChatGPT/Codex desktop application must be installed separately.
 Desktop launch support depends on the app accepting separate user-data
 directories. Linux and Windows desktop integration remains experimental.
 
-The Multi Codex manager has separate state from Stack's profile manifest.
+The Cherkani Desktop Hub uses the bundled Multi Codex manager, which has separate state from Stack's profile manifest.
 The wizard can build the bundled manager with Go 1.24 or newer when needed.
 On macOS the build also requires Xcode command-line tools. Review the wizard's
 sharing choices yourself. Account sign-in stays in the official Codex flow.
@@ -38,8 +38,8 @@ flowchart LR
   B --> C["Pinned starter skills"]
   C --> D["Create missing vault files"]
   D --> E{"Interactive terminal?"}
-  E -->|"Yes, without --count / --add / --yes"| W["Desktop wizard"]
-  E -->|"No"| N["Run desktop wizard later"]
+  E -->|"Yes, without --count / --add / --yes"| W["Desktop setup"]
+  E -->|"No"| N["Run desktop setup later"]
 ```
 
 Normal setup leaves optional skills and the vault untouched unless selected
@@ -53,16 +53,28 @@ preserved. The default is the previously configured vault or
 ./install.sh --full --count 2 --vault "$HOME/Documents/Cherkani Vault"
 # Windows PowerShell
 # .\install.ps1 --full --count 2 --vault "$HOME\Documents\Cherkani Vault"
-cherkani-stack desktop wizard
+cherkani-stack desktop setup
 ```
 
-For a guided desktop wizard after full setup, run `./install.sh --full` in
+For a guided desktop setup after full setup, run `./install.sh --full` in
 a terminal. It keeps the existing profile count, or creates one on a fresh
 installation. Use `--count N` or `--add N` to specify profiles. These options
 and `--yes` keep setup non-interactive. Add `--login` only when you intend to
 start official Codex sign-in. Add `--install-obsidian` only when you want the
 platform package manager to install Obsidian. Open the vault in Obsidian using
 Manage vaults → Open folder as vault.
+
+To use an existing Obsidian vault without adding or changing any files, link it
+before running full setup.
+
+```sh
+cherkani-stack workspace use --vault "/path/to/existing/vault"
+cherkani-stack workspace doctor
+```
+
+Linked vaults are revalidated during setup and are never initialized. Switching
+a linked vault requires another explicit `workspace use` command. Only the
+Stack's local configuration is written by linking.
 
 ## State and privacy
 

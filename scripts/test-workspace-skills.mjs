@@ -25,6 +25,19 @@ try {
   assert.equal(await readFile(join(vault,'Home.md'),'utf8'),'Keep this note');
   assert.match(await readFile(join(vault,'Templates','Project.md'),'utf8'),/Acceptance checks/);
   assert.match(run(['workspace','doctor']).stdout,/Vault folder: found/);
+  const existing = join(temp,'existing');
+  await mkdir(join(existing,'.obsidian'), { recursive:true });
+  await writeFile(join(existing,'Private.md'),'untouched');
+  r = run(['workspace','use','--vault',existing]);
+  assert.equal(r.status,0,r.stderr);
+  assert.match(run(['workspace','doctor']).stdout,/linked, read-only setup/);
+  r = run(['workspace','setup','--yes']);
+  assert.equal(r.status,0,r.stderr);
+  assert.equal(await readFile(join(existing,'Private.md'),'utf8'),'untouched');
+  assert.deepEqual((await readdir(existing)).sort(), ['.obsidian','Private.md']);
+  assert.notEqual(run(['workspace','setup','--vault',vault,'--yes']).status,0);
+  assert.notEqual(run(['workspace','use','--vault',vault + '/missing']).status,0);
+
   assert.notEqual(run(['workspace','setup','--vault',resolve('.','private-vault'),'--yes']).status,0);
   if (process.platform !== 'win32') {
     const unsafe = join(temp,'unsafe');

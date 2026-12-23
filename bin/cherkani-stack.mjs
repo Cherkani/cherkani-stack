@@ -169,11 +169,11 @@ async function setup({ count: requestedCount, add: requestedAdd, nonInteractive 
         }
       }
       if (!login) login = await yesNo("Sign in using Codex device login now? [y/N]: ");
-      openDesktop = await yesNo("Open Multi Codex desktop setup after this? [Y/n]: ", "y");
+      openDesktop = await yesNo("Open Cherkani Desktop Hub setup after this? [Y/n]: ", "y");
       openWorkspace = await yesNo("Set up an Obsidian workspace after setup? [y/N]: ");
       openSkills = await yesNo("Choose optional specialist skills after setup? [y/N]: ");
       ui.section(4, "Review");
-      ui.note(`Profiles: ${count}  ·  Desktop wizard: ${openDesktop ? "open" : "skip"}  ·  Sign-in: ${login ? "start" : "skip"}  ·  Obsidian: ${openWorkspace ? "set up" : "skip"}  ·  Skills: ${openSkills ? "choose" : "skip"}`);
+      ui.note(`Profiles: ${count}  ·  Desktop setup: ${openDesktop ? "open" : "skip"}  ·  Sign-in: ${login ? "start" : "skip"}  ·  Obsidian: ${openWorkspace ? "set up" : "skip"}  ·  Skills: ${openSkills ? "choose" : "skip"}`);
       if (login) console.log("Codex will ask you to sign in to each selected profile.");
       if (!await yesNo("Apply setup? [y/N]: ")) return { cancelled: true };
     } catch (error) {
@@ -228,8 +228,8 @@ async function setup({ count: requestedCount, add: requestedAdd, nonInteractive 
   console.log(`Add ${binDir} to PATH if the launchers are not found.`);
   if (login) loginProfiles(add ? profiles.slice(previousProfiles.length) : profiles);
   if (openDesktop) {
-    ui.step("Opening Multi Codex desktop wizard");
-    await runDesktop(["wizard"]);
+    ui.step("Opening Cherkani Desktop Hub");
+    await runDesktop(["setup"]);
   }
   if (openWorkspace) {
     ui.step("Opening Obsidian workspace setup");
@@ -246,10 +246,10 @@ async function setup({ count: requestedCount, add: requestedAdd, nonInteractive 
     await runWorkspace(["setup", "--yes", ...(vault ? ["--vault", vault] : []),
       ...(installObsidian ? ["--install-app"] : [])]);
     if (desktopWizard) {
-      ui.step("Opening the Multi Codex desktop wizard");
-      await runDesktop(["wizard"]);
+      ui.step("Opening Cherkani Desktop Hub");
+      await runDesktop(["setup"]);
     } else {
-      console.log("Next: run cherkani-stack desktop wizard in a terminal to configure desktop profiles.");
+      console.log("Next: run cherkani-stack desktop setup in a terminal to configure desktop profiles.");
     }
   }
   return { cancelled: false };

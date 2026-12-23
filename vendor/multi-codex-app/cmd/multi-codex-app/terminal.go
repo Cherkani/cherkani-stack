@@ -58,10 +58,10 @@ func (w *wizardPrompt) banner() {
 	s := styleFor(w.out)
 	fmt.Fprintln(w.out)
 	fmt.Fprintln(w.out, s.accent("  ╭──────────────────────────────────────────────────────╮"))
-	fmt.Fprintln(w.out, s.accent("  │  ✦  MULTI CODEX                                      │"))
+	fmt.Fprintln(w.out, s.accent("  │  ✦  CHERKANI DESKTOP HUB                             │"))
 	fmt.Fprintln(w.out, s.accent("  │")+"     Your accounts. Your names. Your colors.          "+s.accent("│"))
 	fmt.Fprintln(w.out, s.accent("  ╰──────────────────────────────────────────────────────╯"))
-	fmt.Fprintln(w.out, s.dim("     Setup wizard · press Enter to keep a shown value"))
+	fmt.Fprintln(w.out, s.dim("     Desktop setup · press Enter to keep a shown value"))
 }
 func (w *wizardPrompt) section(number, title string) {
 	s := styleFor(w.out)

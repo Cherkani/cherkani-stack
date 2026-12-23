@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, writeFile, readFile, lstat, realpath } from 'node:fs/promises';
+import { mkdir, writeFile, readFile, lstat, realpath, stat } from 'node:fs/promises';
 import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
 import { homedir } from 'node:os';
@@ -67,20 +67,47 @@ export async function initializeVault(path) {
   await writeFile(config, JSON.stringify({ vault: real }, null, 2) + '\n', { mode: 0o600 });
   return real;
 }
+// Register an existing vault without writing anything inside it.
+export async function linkVault(path) {
+  const vault = await realpath(resolve(path));
+  if (within(await realpath(root), vault)) throw new Error('Keep the personal vault outside the Stack repository.');
+  if (!(await stat(vault)).isDirectory() || !(await stat(join(vault, '.obsidian'))).isDirectory())
+    throw new Error('Choose an existing Obsidian vault containing .obsidian.');
+  await mkdir(dirname(config), { recursive: true, mode: 0o700 });
+  await writeFile(config, JSON.stringify({ vault, mode: 'linked' }, null, 2) + '\n', { mode: 0o600 });
+  return vault;
+}
 export async function runWorkspace(args) {
   const action = args[0] || 'doctor';
   const pathIndex = args.indexOf('--vault');
   const supplied = pathIndex >= 0 ? args[pathIndex + 1] : undefined;
   if (pathIndex >= 0 && !supplied) throw new Error('--vault needs a folder path.');
-  let saved; try { saved = JSON.parse(await readFile(config, 'utf8')).vault; } catch {}
+  let state; try { state = JSON.parse(await readFile(config, 'utf8')); } catch {}
+  const saved = state?.vault;
   if (action === 'doctor') {
     console.log('Obsidian app:', installedApp() ? 'found' : 'not detected');
     console.log('Vault:', supplied || saved || 'not configured by Stack');
+    if (!supplied && state?.mode === 'linked') console.log('Mode: linked, read-only setup');
     if (supplied || saved) console.log('Vault folder:', existsSync(supplied || saved) ? 'found' : 'missing');
     return;
   }
   if (action === 'install-app') { installApp(); return; }
-  if (action !== 'setup') throw new Error('Usage: workspace setup [--vault PATH] [--yes] [--install-app] | doctor | install-app');
+  if (action === 'use') {
+    if (!supplied) throw new Error('Usage: workspace use --vault PATH');
+    console.log('Existing vault linked without modifying its files: ' + await linkVault(supplied));
+    return;
+  }
+  if (action !== 'setup') throw new Error('Usage: workspace setup [--vault PATH] [--yes] [--install-app] | use --vault PATH | doctor | install-app');
+  if (state?.mode === 'linked') {
+    if (supplied && await realpath(resolve(supplied)) !== saved)
+      throw new Error('A vault is linked. Use workspace use --vault PATH to switch to another existing vault.');
+    // Revalidate the link and never initialize or alter a linked vault.
+    const vault = await realpath(saved);
+    if (!(await stat(join(vault, '.obsidian'))).isDirectory()) throw new Error('Linked vault is unavailable.');
+    if (args.includes('--install-app')) installApp();
+    console.log('Using existing vault without modifying its files: ' + vault);
+    return;
+  }
   const yes = args.includes('--yes');
   const wantApp = args.includes('--install-app');
   if (!yes && !stdin.isTTY) throw new Error('Use --yes --vault PATH for non-interactive setup.');

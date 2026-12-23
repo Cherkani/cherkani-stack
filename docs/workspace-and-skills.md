@@ -7,6 +7,8 @@ cherkani-stack workspace doctor
 cherkani-stack workspace setup
 ```
 
+For an existing vault, use `cherkani-stack workspace use --vault PATH` to link it without changing its files. Full setup then preserves the linked vault.
+
 The wizard suggests `~/Documents/Cherkani Vault` or the last configured
 location. Choose an existing vault or a new folder outside the repository.
 Setup creates missing folders and notes only. Existing notes and Obsidian

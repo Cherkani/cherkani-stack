@@ -37,13 +37,13 @@ rules. Tracked goal completion requires recorded successful verification.
 
 ```sh
 ./install.sh --full --count 2 --vault "$HOME/Documents/Cherkani Vault"
-cherkani-stack desktop wizard
+cherkani-stack desktop setup
 ```
 
 On Windows use `.\install.ps1 --full --count 2 --vault "$HOME\Documents\Cherkani Vault"`.
 Full setup configures profiles, shared harness instructions, 17 pinned starter
 skills and missing Obsidian workspace files. Install Codex, VS Code and the
-supported desktop app separately. Use the desktop wizard for Multi Codex
+supported desktop app separately. Use the desktop setup for Multi Codex
 configuration and optional sharing. Go 1.24+ is needed to build its bundled
 manager when no installed binary is available.
 
@@ -52,7 +52,7 @@ flowchart LR
   I["Full setup"] --> P["Codex profiles"]
   I --> S["Shared harness and skills"]
   I --> V["Obsidian templates"]
-  I --> D["Desktop wizard"]
+  I --> D["Desktop setup"]
   P --> C["Codex / VS Code launchers"]
   D --> A["Installed desktop app"]
 ```
@@ -139,7 +139,7 @@ For the guided installer, run without arguments.
 .\install.ps1
 ```
 
-The wizard asks whether to refresh or add profiles when an installation exists, whether to choose colors, whether to change the detected desktop app path, whether to sign in, whether to open the Multi Codex desktop wizard, and whether to apply the plan. Press Enter to accept a default. Cancel at the final prompt to leave the installation unchanged. For unattended setup, pass `--count N` or `--add N` and optional `--color`, `--desktop` and `--login` flags. `--yes` refreshes the existing count without questions.
+The wizard asks whether to refresh or add profiles when an installation exists, whether to choose colors, whether to change the detected desktop app path, whether to sign in, whether to open the Desktop Hub setup, and whether to apply the plan. Press Enter to accept a default. Cancel at the final prompt to leave the installation unchanged. For unattended setup, pass `--count N` or `--add N` and optional `--color`, `--desktop` and `--login` flags. `--yes` refreshes the existing count without questions.
 
 ### Setup progress and logs
 
@@ -180,16 +180,20 @@ cherkani-stack profile launch desktop 2
 
 Colors accept a hex value or blue, purple, teal, orange, pink, green, red or yellow. They set VS Code title and activity bar colors and Linux launcher icons. Existing VS Code JSON with comments must be edited in VS Code when changing colors. Linux also creates desktop entries with colored numbered icons. Icon filenames include the color to refresh desktop-shell caches when setup changes them. If GNOME still shows an old icon, log out and back in, then open the Cherkani launcher. Colors apply to Cherkani launcher icons and the separate VS Code profiles. The official Codex desktop app retains its own window theme and icon. On macOS and Windows use the generated command launchers. Add `~/.local/bin` to PATH on Linux and macOS, or `~/cherkani-stack/bin` on Windows.
 
-### Multi Codex desktop manager
+### Cherkani Desktop Hub
 
-The guided installer offers to open the Multi Codex wizard after Stack setup.
+Open Desktop Setup with `cherkani-stack desktop setup`. The previous
+`desktop wizard` command remains an alias. The Hub uses the bundled Multi Codex
+manager and retains its existing profile data and state paths.
+
+The guided installer offers to open the Desktop Hub setup after Stack setup.
 It detects the existing desktop manager and uses its existing profiles, colors
-and chat/memory sharing settings. In the wizard choose full setup, edit a
+and chat/memory sharing settings. In Desktop Setup choose full setup, edit a
 profile, view details, add/remove a profile, or manage sharing. The desktop
 manager and Stack's numbered launchers have separate configuration files.
 
 ```sh
-cherkani-stack desktop                 # open the desktop wizard
+cherkani-stack desktop                 # open the desktop setup
 cherkani-stack desktop list            # show profiles and colors
 cherkani-stack desktop doctor          # check installation
 cherkani-stack desktop icon 1 '#0474BA'
@@ -205,16 +209,16 @@ bundled source, install Go 1.24 or newer on PATH and run:
 cherkani-stack desktop build
 ```
 
-The build opens the bundled wizard. To install the rebuilt executable, choose
+The build opens Desktop Setup. To install the rebuilt executable, choose
 **Full setup**, retain your existing profile count and settings, then apply.
 On macOS, building the native helper also requires Xcode command-line tools.
 Linux requires `xdg-mime` and Python 3 with Tk for the callback chooser. Desktop
 launching and callback routing are experimental on Linux and Windows. Install
 the Codex desktop app separately. For unattended Stack setup, `--count`,
-`--add` and `--yes` skip the desktop wizard.
+`--add` and `--yes` skip the desktop setup.
 
 Stack also shares credential-free session handoff files through its shared
-sessions folder. For live chat and memory sharing, use the Multi Codex wizard.
+sessions folder. For live chat and memory sharing, use the Desktop Hub setup.
 Codex threads remain tied to their original accounts. Review
 [the bundled source notes](vendor/multi-codex-app/CHERKANI-NOTES.md) for attribution.
 
