@@ -2,7 +2,7 @@
 
 Cherkani owns the goal, approvals and final evidence. Start with the project's
 instructions and existing tools. Use the smallest relevant capability. The
-catalog is available with `cherkani-stack skills recommend "<task>"`. This
+catalog is available with `cherkani-stack skills assess "<task>"`. This
 command ranks local descriptions and does not download anything.
 
 ## Selection

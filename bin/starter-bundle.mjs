@@ -10,7 +10,7 @@ export const starterSkills = [
   ['matt','diagnosing-bugs'], ['matt','domain-modeling'], ['matt','tdd'],
   ['cloudflare','security-audit'], ['ui-pro-max','design'], ['ui-pro-max','design-system'],
   ['ui-pro-max','ui-styling'], ['unslop','unslop'], ['impeccable','impeccable'],
-  ['morning-brief','morning-brief'],
+  ['morning-brief','morning-brief'], ['archify','archify'], ['archify','archify-pr'],
 ];
 
 export async function installStarterBundle(install = runSkills) {

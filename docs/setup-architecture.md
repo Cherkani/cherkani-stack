@@ -76,6 +76,11 @@ Linked vaults are revalidated during setup and are never initialized. Switching
 a linked vault requires another explicit `workspace use` command. Only the
 Stack's local configuration is written by linking.
 
+The starter set includes Archify and Archify PR for architecture diagrams and
+visual change reviews. Archify adds approximately 28 MB of files. Its pinned
+bundle has a specific installer allowance. Graphify and ImageGen depend on the
+host installation. Mermaid diagrams can be authored directly in Markdown.
+
 ## State and privacy
 
 | Location | Purpose |

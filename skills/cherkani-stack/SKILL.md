@@ -20,7 +20,11 @@ skills; none becomes a competing parent router.
    session handoff before acting.
 4. Consult relevant capability references as needed. Use Graphify when helpful
    and available, and verify important findings in source.
-5. Add specialist skills only when their capability is relevant.
+5. For unfamiliar tasks run `cherkani-stack skills assess "<task>"` when available.
+   Choose relevant skills with intact local files. Inspect source and requirements
+   before installing missing skills. Record actual managed-skill use with
+   `skills record-use <skill> --result verified|unverified` after checking results.
+   Keep task-specific evidence in the handoff.
 6. Verify each meaningful slice and record exact evidence.
 7. End every phase and command with a compact report and a situation-specific
    `Next:` action. Use the cross-platform verification matrix when relevant.

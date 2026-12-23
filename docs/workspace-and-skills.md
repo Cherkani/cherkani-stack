@@ -35,12 +35,31 @@ app installation unless `--install-app` is also supplied.
 
 ```sh
 cherkani-stack skills list
+cherkani-stack skills assess "review authentication and tests"
 cherkani-stack skills recommend "review authentication and tests"
 cherkani-stack skills setup
 cherkani-stack skills install cloudflare security-audit
 cherkani-stack skills install cloudflare security-audit --apply
 cherkani-stack skills installed
 ```
+
+Assessment ranks individual curated skills using task keywords and checks managed
+files against their local installation manifests. A matching catalog pin is
+provenance evidence, not a security audit or proof that a skill fits the task.
+Unmanaged and modified folders are preserved. Review the source, dependencies
+and requirements before installing a missing skill. The command does not
+install anything or inspect Codex conversation history.
+
+After actually using a managed skill, record your assessment explicitly.
+
+```sh
+cherkani-stack skills record-use security-audit --result verified
+```
+
+The private local record contains the skill, commit, time and self-reported
+result. Use `unverified` if the outcome was not checked. These records are
+optional attestations and do not establish successful task execution. Keep
+specific verification evidence in the project handoff. No past use is inferred.
 
 The first install command previews the pinned source and destination. Fetching
 a preview populates the private Git cache. Applying installs a local snapshot

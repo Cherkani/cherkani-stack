@@ -14,7 +14,7 @@ function run(args, cwd = process.cwd(), custom = env) {
 try {
   let r = run(['skills','recommend','security audit authentication']);
   assert.equal(r.status,0,r.stderr);
-  assert.match(r.stdout,/cloudflare/);
+  assert.match(r.stdout,/security-audit/);
   assert.match(run(['skills','list']).stdout,/gstack/);
   assert.notEqual(run(['skills','install','claude-mem','memory','--apply']).status,0);
   const vault = join(temp,'vault');

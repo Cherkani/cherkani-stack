@@ -1,11 +1,12 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, writeFile, readdir, lstat, mkdtemp, rename, rm } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, appendFile, readdir, lstat, mkdtemp, rename, rm } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline/promises';
+import { rankSkills } from './skill-assessment.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const home = process.env.CHERKANI_SHARED_HOME || join(homedir(), '.codex_shared');
@@ -20,7 +21,7 @@ function git(args, cwd, binary = false) {
   try {
     return execFileSync('git', ['-c', 'core.hooksPath=' + (process.platform === 'win32' ? 'NUL' : '/dev/null'),
       '-c', 'protocol.file.allow=never', ...args], { cwd, encoding: binary ? undefined : 'utf8',
-      maxBuffer: 8 * 1024 * 1024, timeout: 120000, stdio: ['ignore','pipe','pipe'],
+      maxBuffer: binary ? 32 * 1024 * 1024 : 8 * 1024 * 1024, timeout: 120000, stdio: ['ignore','pipe','pipe'],
       env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1' } });
   } catch { throw new Error('Git command failed. Check network access, Git installation and the requested revision.'); }
 }
@@ -72,7 +73,7 @@ async function managed() {
     const folder = join(agents, dir.name);
     try {
       const marker = JSON.parse(await readFile(join(folder, '.cherkani-source.json'), 'utf8'));
-      if (marker.version === 1 && repoPattern.test(marker.repo) && namePattern.test(marker.name))
+      if (marker.version === 1 && repoPattern.test(marker.repo) && namePattern.test(marker.name) && marker.name === dir.name && shaPattern.test(marker.commit))
         result.push({ ...marker, folder });
     } catch {}
   }
@@ -97,6 +98,14 @@ function validRelative(path) {
   return path && !path.includes('\\') && !path.startsWith('/') &&
     path.split('/').every(p => p && p !== '.' && p !== '..' && p !== '.git');
 }
+// Archify 3.4 includes its renderer modules and assets. Keep the larger
+// allowance bound to the reviewed upstream revision and core skill only.
+export function skillInstallLimits(source, name, revision) {
+  const archify = source.repo.toLowerCase() === 'tt-a1i/archify' &&
+    name === 'archify' && revision === 'bca5338f3ebe355b2c99fa9d6012dd661fe83450';
+  return archify ? { files: 800, bytes: 32 * 1024 * 1024 }
+    : { files: 150, bytes: 16 * 1024 * 1024 };
+}
 async function install(source, name, revision, apply, existing) {
   if (!namePattern.test(name)) throw new Error('Invalid skill name.');
   const cache = await fetchRevision(source.repo, revision);
@@ -111,7 +120,8 @@ async function install(source, name, revision, apply, existing) {
   if (!validRelative(path) || !path.endsWith('/SKILL.md')) throw new Error('Invalid skill path.');
   const folder = path.slice(0, -'/SKILL.md'.length);
   const entries = tree(cache, revision, folder);
-  if (!entries.some(x => x.path === path) || entries.length > 150) throw new Error('Skill missing or exceeds the file limit.');
+  const limits = skillInstallLimits(source, name, revision);
+  if (!entries.some(x => x.path === path) || entries.length > limits.files) throw new Error('Skill missing or exceeds the file limit.');
   const destination = join(agents, name);
   let current;
   try { current = await lstat(destination); } catch (e) { if (e.code !== 'ENOENT') throw e; }
@@ -145,7 +155,7 @@ async function install(source, name, revision, apply, existing) {
       if (!validRelative(rel) || rel === '.cherkani-source.json') throw new Error('Unsafe skill file path.');
       const data = git(['cat-file', 'blob', item.oid], cache, true);
       bytes += data.length;
-      if (bytes > 16 * 1024 * 1024) throw new Error('Skill exceeds the 16 MB limit.');
+      if (bytes > limits.bytes) throw new Error('Skill exceeds the allowed size limit.');
       await mkdir(dirname(join(temp, rel)), { recursive: true });
       await writeFile(join(temp, rel), data, { mode: 0o600 });
       files[rel] = hash(data);
@@ -169,24 +179,57 @@ async function install(source, name, revision, apply, existing) {
   } finally { await rm(temp, { recursive: true, force: true }); }
 }
 
-const terms = {
-  security: ['security','auth','audit','vulnerability','threat','permission','rls'],
-  testing: ['test','testing','qa','bug','debug','regression'],
-  engineering: ['review','domain','architecture','refactor','backend'],
-  architecture: ['architecture','diagram','system design','visualize'],
-  design: ['ui','ux','design','interface','accessibility','polish'],
-  video: ['video','animation','motion','render'],
-  delivery: ['build','deploy','pipeline','ci','release','canary','production'],
-  simplify: ['simplify','overengineering','minimal','cleanup'],
-  discovery: ['find skill','discover skill','search skill'],
-  memory: ['memory','remember','context']
-};
+const usageFile = join(state, 'usage.jsonl');
+async function recordedUses() {
+  try {
+    return (await readFile(usageFile, 'utf8')).split('\n').filter(Boolean).flatMap(line => {
+      try { return [JSON.parse(line)]; } catch { return []; }
+    });
+  } catch (e) { if (e.code === 'ENOENT') return []; throw e; }
+}
+async function localStatus(name, source, installed) {
+  const entry = installed.find(x => x.name === name);
+  if (!entry) {
+    try { await lstat(join(agents, name)); return 'unmanaged'; }
+    catch (e) { if (e.code === 'ENOENT') return 'missing'; throw e; }
+  }
+  try {
+    if (!await unchanged(entry)) return 'modified';
+  } catch { return 'unreadable or unsafe'; }
+  if (entry.repo.toLowerCase() !== source.repo.toLowerCase() || entry.commit !== source.commit)
+    return 'intact, differs from catalog pin';
+  return 'intact, matches catalog pin';
+}
+async function assessSkills(query) {
+  if (!query) throw new Error('Provide a task to assess.');
+  const ranked = rankSkills(catalog, query).slice(0, 5);
+  const installed = await managed();
+  const uses = await recordedUses();
+  if (!ranked.length) {
+    console.log('No curated match. Try skills search --community with a generic query.');
+    return;
+  }
+  for (const item of ranked) {
+    const status = await localStatus(item.name, item.source, installed);
+    const history = uses.filter(x => x.name === item.name);
+    const last = history.at(-1);
+    console.log(item.name, '—', status, '|', item.source.repo);
+    console.log('  Matches:', item.matches.join(', ') || 'skill name');
+    console.log('  Recorded use:', last ? last.at + ' (' + last.result + ', self-reported, ' + String(last.commit).slice(0, 12) + ')' : 'none');
+    if (status === 'missing')
+      console.log('  Optional install: cherkani-stack skills install ' + item.id + ' ' + item.name + ' --apply');
+    if (status === 'modified' || status === 'unreadable or unsafe' || status === 'unmanaged')
+      console.log('  Preserve and inspect local files before replacing anything.');
+  }
+  console.log('Integrity compares local files with the install manifest. It does not establish upstream safety or task success.');
+  console.log('Next: inspect the highest relevant intact skill; install only if a capability is missing.');
+}
 export async function runSkills(args) {
   const [action = 'list', ...rest] = args;
   const apply = rest.includes('--apply');
   const refIndex = rest.indexOf('--ref');
   const explicitRef = refIndex >= 0 ? rest[refIndex + 1] : undefined;
-  const positional = rest.filter((x,i) => !['--apply','--community','--ref'].includes(x) && (refIndex < 0 || i !== refIndex + 1));
+  const positional = rest.filter((x,i) => !['--apply','--community','--ref','--result'].includes(x) && (rest.indexOf('--result') < 0 || i !== rest.indexOf('--result') + 1) && (refIndex < 0 || i !== refIndex + 1));
   if (action === 'setup') {
     if (!process.stdin.isTTY) throw new Error('Skill setup needs a terminal. Use skills install <source> <skill> --apply instead.');
     const choices = [
@@ -221,23 +264,9 @@ export async function runSkills(args) {
     for (const s of await managed()) console.log(s.name, s.repo, s.commit);
     return;
   }
-  if (action === 'recommend' || action === 'search') {
-    const query = positional.join(' ').toLowerCase();
-    if (!query) throw new Error('Provide a task or search query.');
-    const words = query.match(/[a-z0-9]+/g) || [];
-    const ranked = Object.entries(catalog).map(([id,s]) => {
-      const text = [id,s.repo,s.category,s.description,...Object.keys(s.skills)].join(' ').toLowerCase();
-      const score = words.filter(w => w.length > 2 && text.includes(w)).length +
-        (terms[s.category] || []).filter(w => query.includes(w)).length * 2;
-      return { id, s, score };
-    }).filter(x => x.score > 0).sort((a,b) => b.score - a.score);
-    const installed = await managed();
-    for (const x of ranked.slice(0, 5)) {
-      const count = installed.filter(s => s.repo.toLowerCase() === x.s.repo.toLowerCase()).length;
-      console.log(x.id, '—', x.s.description, '|', Object.keys(x.s.skills).join(', ') || 'external service',
-        count ? '| ' + count + ' installed' : '| optional');
-    }
-    if (!ranked.length) console.log('No curated match. Try skills search --community <query>.');
+  if (action === 'assess' || action === 'recommend' || action === 'search') {
+    const query = positional.join(' ');
+    await assessSkills(query);
     if (rest.includes('--community')) {
       const url = new URL('https://api.github.com/search/repositories');
       url.searchParams.set('q', query + ' topic:agent-skills');
@@ -248,6 +277,19 @@ export async function runSkills(args) {
       console.log('Community results require review.');
       for (const item of data.items || []) console.log(item.full_name, item.html_url);
     }
+    return;
+  }
+  if (action === 'record-use') {
+    const name = positional[0];
+    const resultIndex = rest.indexOf('--result');
+    const result = resultIndex >= 0 ? rest[resultIndex + 1] : undefined;
+    if (!namePattern.test(name || '') || !['verified','unverified'].includes(result))
+      throw new Error('Use skills record-use <managed-skill> --result verified|unverified.');
+    const entry = (await managed()).find(x => x.name === name);
+    if (!entry || !await unchanged(entry)) throw new Error('Skill is not managed or has changed.');
+    await mkdir(state, { recursive: true, mode: 0o700 });
+    await appendFile(usageFile, JSON.stringify({ name, commit: entry.commit, result, at: new Date().toISOString() }) + '\n', { mode: 0o600 });
+    console.log('Recorded self-reported use of', name, '(' + result + ').');
     return;
   }
   if (action === 'inspect') {
@@ -303,5 +345,5 @@ export async function runSkills(args) {
     await install(source, name, revision, apply);
     return;
   }
-  throw new Error('Usage: skills setup|list|installed|recommend <task>|search [--community] <query>|inspect <source>|diff <source>|sync <source> [--apply]|update <source> [--apply]|install <source> <skill> [--ref SHA] [--apply]');
+  throw new Error('Usage: skills setup|list|installed|assess <task>|record-use <skill> --result verified|unverified|recommend <task>|search [--community] <query>|inspect <source>|diff <source>|sync <source> [--apply]|update <source> [--apply]|install <source> <skill> [--ref SHA] [--apply]');
 }

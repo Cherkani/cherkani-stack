@@ -41,7 +41,7 @@ cherkani-stack desktop setup
 ```
 
 On Windows use `.\install.ps1 --full --count 2 --vault "$HOME\Documents\Cherkani Vault"`.
-Full setup configures profiles, shared harness instructions, 17 pinned starter
+Full setup configures profiles, shared harness instructions, 19 pinned starter
 skills and missing Obsidian workspace files. Install Codex, VS Code and the
 supported desktop app separately. Use the desktop setup for Multi Codex
 configuration and optional sharing. Go 1.24+ is needed to build its bundled
@@ -69,6 +69,7 @@ commands below.
 ```sh
 cherkani-stack workspace setup
 cherkani-stack skills setup
+cherkani-stack skills assess "security review"
 cherkani-stack skills recommend "security review"
 cherkani-stack quality report
 cherkani-stack pipeline status

@@ -12,6 +12,10 @@ Added portable profile launchers, isolated VS Code data, configurable colors, de
 
 ## 2026-12-23
 
+- Added task-specific skill assessment, local integrity checks and explicit private usage records.
+
+- Added pinned Archify and Archify PR to the starter bundle with a scoped size allowance.
+
 - Named the desktop interface Cherkani Desktop Hub and added the preferred `desktop setup` alias.
 - Added a read-only link mode for existing Obsidian vaults.
 

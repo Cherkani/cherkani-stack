@@ -46,8 +46,11 @@ Select relevant skills and respect current permissions.
 ## Specialist skills and workspace
 
 For unfamiliar tasks, consult `references/specialist-routing.md` and use
-`cherkani-stack skills recommend "<task>"` when the catalog can help. Load
-only the relevant installed skill. Use independent agents for bounded review
+`cherkani-stack skills assess "<task>"` when the catalog can help. Check local
+integrity and relevance, then load only the relevant skill. After actual use,
+record the result with `skills record-use <skill> --result verified|unverified`
+when the skill is managed. Record verification evidence in the task handoff.
+Use independent agents for bounded review
 when requested and supported. Keep evidence and approvals with the coordinator.
 Use `cherkani-stack workspace` for the optional private Obsidian workspace.
 Do not copy personal notes, credentials or patient data into the repository.
