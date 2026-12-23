@@ -13,6 +13,8 @@ function run(command, args) {
 
 run(process.execPath, [join(root, "scripts", "test-cli.mjs")]);
 run(process.execPath, [join(root, "scripts", "test-guidance.mjs")]);
+run(process.execPath, [join(root, "scripts", "test-harness.mjs")]);
+run(process.execPath, [join(root, "scripts", "test-starter-bundle.mjs")]);
 run(process.execPath, [join(root, "scripts", "test-learning-briefing.mjs")]);
 run(process.execPath, [join(root, "scripts", "test-profiles.mjs")]);
 run(process.execPath, [join(root, "scripts", "test-desktop.mjs")]);

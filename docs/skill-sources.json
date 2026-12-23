@@ -152,5 +152,16 @@
       "canary": "canary/SKILL.md",
       "gstack-ship": "ship/SKILL.md"
     }
+  },
+  "morning-brief": {
+    "repo": "nadiem99/morning-brief",
+    "commit": "9e169b39131c512b273ff3bcacd13f7dda993ef3",
+    "branch": "main",
+    "category": "learning",
+    "license": "MIT",
+    "description": "Personalized source-linked briefings",
+    "skills": {
+      "morning-brief": "skill/morning-brief/SKILL.md"
+    }
   }
 }

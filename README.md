@@ -13,31 +13,53 @@ removes duplicated routing and keeps each system in its strongest role.
 ## How it works
 
 ```mermaid
-flowchart LR
-    A[Founder goal] --> B[Context and spec]
-    B --> C{UI uncertainty or risk?}
-    C -->|No| D[Reuse and implement]
-    C -->|Yes| E[Design direction]
-    E --> F[HTML or React mock]
-    F --> G[Design review and approval]
-    G --> D
-    D --> H[Focused tests and QA]
-    H --> I[Security and resilience]
-    I --> J[Adversarial review]
-    J --> K[Approved ship]
-    K --> L[Learn and update the next action]
-
-    O[Cherkani Stack coordinator] -. routes .-> B
-    O -. selects .-> E
-    O -. delegates .-> H
-    O -. verifies .-> I
+flowchart TD
+  A["Your request"] --> B["Cherkani Stack"]
+  B --> C["Read project rules, Git state and handoff"]
+  C --> D{"Task risk"}
+  D -->|"Low"| E["Quick route"]
+  D -->|"Medium"| F["Standard route"]
+  D -->|"High"| G["High-risk route"]
+  E --> H["Select relevant skills"]
+  F --> H
+  G --> H
+  H --> I["Implement and verify"]
+  I --> J{"Checks pass?"}
+  J -->|"No"| I
+  J -->|"Yes"| K["Review and record evidence"]
+  K --> L["Complete tracked goal"]
 ```
 
-The route is adaptive. Small changes can reuse an existing component and go
-straight to focused QA. New or uncertain UI can use the visual mock and design
-approval route before implementation. Specialist skills are selected for the
-actual task: UI, motion, research, backend, migrations, security, testing,
-documentation, or release.
+The route selector provides advice. Codex assesses risk and follows project
+rules. Tracked goal completion requires recorded successful verification.
+
+## Install the full stack
+
+```sh
+./install.sh --full --count 2 --vault "$HOME/Documents/Cherkani Vault"
+cherkani-stack desktop wizard
+```
+
+On Windows use `.\install.ps1 --full --count 2 --vault "$HOME\Documents\Cherkani Vault"`.
+Full setup configures profiles, shared harness instructions, 17 pinned starter
+skills and missing Obsidian workspace files. Install Codex, VS Code and the
+supported desktop app separately. Use the desktop wizard for Multi Codex
+configuration and optional sharing. Go 1.24+ is needed to build its bundled
+manager when no installed binary is available.
+
+```mermaid
+flowchart LR
+  I["Full setup"] --> P["Codex profiles"]
+  I --> S["Shared harness and skills"]
+  I --> V["Obsidian templates"]
+  I --> D["Desktop wizard"]
+  P --> C["Codex / VS Code launchers"]
+  D --> A["Installed desktop app"]
+```
+
+See [full setup and architecture](docs/setup-architecture.md) for prerequisites,
+privacy, platform limits and recovery. No login or app installation occurs
+without an explicit option.
 
 ## Obsidian and specialist skills
 
@@ -212,8 +234,13 @@ cherkani-stack goal done 1
 cherkani-stack goal status
 cherkani-stack phase discover
 cherkani-stack goal next
-cherkani-stack goal complete
+cherkani-stack phase review
+cherkani-stack finish --verify "npm test"
 ```
+
+Choose a task route with `cherkani-stack route --type bug --risk medium`.
+The route is advisory. See [harness principles](references/harness-principles.md)
+for risk sizing, evidence and recovery.
 
 For the recommended compact workflow, combine the common steps:
 
@@ -228,8 +255,11 @@ cherkani-stack finish --verify "npm test"
 
 `begin` creates the goal, checks, phase, and shared session handoff. `verify`
 checks the specification state and runs only the commands you explicitly give
-it. `finish` refuses to complete the goal if verification or acceptance checks
-fail.
+it. At least one `--verify` command is required. Successful results are recorded
+in the goal, and changes to goal state invalidate them. `finish` runs fresh
+checks and requires completed acceptance checks and a review phase. Direct
+`goal complete` also checks the recorded Git fingerprint. See the harness
+principles for fingerprint limitations.
 
 ## Local quality and documentation checks
 

@@ -1,15 +1,18 @@
 #!/usr/bin/env node
 import { fileURLToPath } from "node:url";
 
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { configureLaunchers, readProfiles, manifestPath, colorValue, launchProfile, applyColor, defaultDesktop, installStackLauncher } from "./profiles.mjs";
 import { runDesktop } from "./desktop-manager.mjs";
 import { createSetupUI } from "./setup-ui.mjs";
 import { runSkills } from "./skill-manager.mjs";
+import { installStarterBundle } from "./starter-bundle.mjs";
 import { runLearning, runBriefing } from "./learning-briefing.mjs";
 import { runWorkspace } from "./workspace-setup.mjs";
 import { runPipeline, runQuality } from "./quality-reports.mjs";
 import { projectRoot, readGuidance, printGuidance, printReview } from "./command-guidance.mjs";
+import { printRoute } from "./task-route.mjs";
 import { chmod, cp, mkdir, readFile, realpath, rm, writeFile, symlink } from "node:fs/promises";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
@@ -85,7 +88,7 @@ async function configureProfile(name, profileHome, sharedSessions) {
   return { name, home: profileHome };
 }
 
-async function setup({ count: requestedCount, add: requestedAdd, nonInteractive = false, login = false, colors = [], desktop } = {}, ui) {
+async function setup({ count: requestedCount, add: requestedAdd, nonInteractive = false, login = false, colors = [], desktop, full = false, vault, installObsidian = false, desktopWizard = false } = {}, ui) {
   const rl = nonInteractive ? null : createInterface({ input, output });
   let openDesktop = false;
   let openWorkspace = false;
@@ -236,6 +239,19 @@ async function setup({ count: requestedCount, add: requestedAdd, nonInteractive 
     ui.step("Opening specialist skill selection");
     await runSkills(["setup"]);
   }
+  if (full) {
+    ui.step("Installing reviewed starter skills");
+    await installStarterBundle();
+    ui.step("Configuring the Obsidian workspace");
+    await runWorkspace(["setup", "--yes", ...(vault ? ["--vault", vault] : []),
+      ...(installObsidian ? ["--install-app"] : [])]);
+    if (desktopWizard) {
+      ui.step("Opening the Multi Codex desktop wizard");
+      await runDesktop(["wizard"]);
+    } else {
+      console.log("Next: run cherkani-stack desktop wizard in a terminal to configure desktop profiles.");
+    }
+  }
   return { cancelled: false };
 }
 
@@ -325,13 +341,33 @@ async function readGoal() {
     throw new Error("The shared goal belongs to another project or has no project scope. Inspect its handoff before continuing.");
   return current;
 }
-async function writeGoal(goal) {
+async function writeGoal(goal, keepVerification = false) {
+  if (!keepVerification) delete goal.verification;
   await ensureDir(sharedRoot());
   goal.updatedAt = new Date().toISOString();
   await writeFile(goalFile(), `${JSON.stringify(goal, null, 2)}\n`, "utf8");
   await emitEvent("goal-updated", { goal });
 }
-async function goal(command, title) {
+// Compare Git-visible state without storing file contents or filenames in evidence.
+function workspaceFingerprint() {
+  const run = args => spawnSync("git", args, { cwd: projectRoot(), maxBuffer: 32 * 1024 * 1024 });
+  const status = run(["status", "--porcelain=v1", "-z"]);
+  const diff = run(["diff", "--no-ext-diff", "--no-textconv", "--binary", "HEAD", "--"]);
+  const head = run(["rev-parse", "HEAD"]);
+  const untracked = run(["ls-files", "--others", "--exclude-standard", "-z"]);
+  if ([status, diff, head, untracked].some(result => result.status !== 0)) return null;
+  const hash = createHash("sha256").update(head.stdout).update(status.stdout).update(diff.stdout);
+  // Include metadata for untracked files without reading potentially private content.
+  for (const name of untracked.stdout.toString().split("\0").filter(Boolean)) {
+    try {
+      const info = statSync(join(projectRoot(), name));
+      hash.update(name).update(String(info.size)).update(String(info.mtimeMs));
+    } catch { return null; }
+  }
+  return hash.digest("hex");
+}
+
+async function goal(command, title, freshlyVerified = false) {
   if (command === "start") {
     if (!title) throw new Error("Usage: cherkani-stack goal start \"Outcome in one sentence\"");
     const guidance = await readGuidance(goalFile());
@@ -374,10 +410,15 @@ async function goal(command, title) {
     if (!current.acceptanceChecks?.length) throw new Error("Cannot complete a goal without acceptance checks. Add one with: cherkani-stack goal check \"...\"");
     if (current.acceptanceChecks.some((check) => !check.done)) throw new Error("Cannot complete a goal while acceptance checks remain open. Mark them with: cherkani-stack goal done <check-number>");
     if (!["adversarial-review", "review", "ship", "learn"].includes(current.phase)) throw new Error(`Cannot complete from phase '${current.phase}'. Move through QA, security, and adversarial review first.`);
+    if (!current.verification?.commands?.length || current.verification.passed !== true)
+      throw new Error('Cannot complete without recorded verification. Run cherkani-stack finish --verify "your test command".');
+    if (!freshlyVerified && (!current.verification.fingerprint ||
+      current.verification.fingerprint !== workspaceFingerprint()))
+      throw new Error('Verification may be stale. Run cherkani-stack finish --verify "your test command".');
     current.status = "complete";
     current.phase = "learn";
     current.nextAction = "Record the learning and choose the next measurable outcome.";
-    await writeGoal(current);
+    await writeGoal(current, true);
     console.log("Goal marked complete.");
     console.log(`Next: ${current.nextAction}`);
     return;
@@ -416,6 +457,17 @@ async function verify(args) {
   if (!current.acceptanceChecks?.length) failures.push("no acceptance checks recorded");
   if (current.acceptanceChecks?.some((check) => !check.done)) failures.push("one or more acceptance checks are still open");
   if (!["qa", "security", "adversarial-review", "review", "ship", "learn"].includes(current.phase)) failures.push(`goal is in '${current.phase}', not a verification-ready phase`);
+  if (!config.verify.length || config.verify.some(command => !command?.trim()))
+    failures.push("at least one non-empty --verify command is required");
+  if (failures.length) {
+    console.error("Verification failed: " + failures.join("; "));
+    console.error("Next: resolve the listed items and provide --verify with a test command.");
+    process.exitCode = 1;
+    return false;
+  }
+  // Clear previous evidence before running checks, including when a check fails.
+  delete current.verification;
+  await writeGoal(current);
   for (const command of config.verify) {
     console.log(`Verify: ${command}`);
     const result = spawnSync(command, { shell: true, stdio: "inherit", cwd: process.cwd() });
@@ -428,6 +480,8 @@ async function verify(args) {
     process.exitCode = 1;
     return false;
   }
+  current.verification = { passed: true, commands: config.verify, at: new Date().toISOString(), fingerprint: workspaceFingerprint() };
+  await writeGoal(current, true);
   await emitEvent("verified", { goal: current, commands: config.verify });
   console.log("Verification passed: goal state and requested checks are valid.");
   console.log("Next: run `cherkani-stack finish` after review and release approval where required.");
@@ -436,7 +490,7 @@ async function verify(args) {
 
 async function finish(args) {
   if (!(await verify(args))) return;
-  await goal("complete");
+  await goal("complete", undefined, true);
   console.log("Next: record the learning and start the next measurable goal.");
 }
 
@@ -481,6 +535,16 @@ async function main() {
   const colors = args.flatMap((arg,i) => arg === "--color" ? [args[i+1]] : []);
   const desktopIndex = args.indexOf("--desktop");
   const desktop = desktopIndex >= 0 ? args[desktopIndex+1] : undefined;
+  const full = args.includes("--full");
+  const vaultIndex = args.indexOf("--vault");
+  const vault = vaultIndex >= 0 ? args[vaultIndex+1] : undefined;
+  const installObsidian = args.includes("--install-obsidian");
+  const desktopWizard = full && !count && !add && !args.includes("--yes") && input.isTTY && output.isTTY;
+  if (["setup", "install"].includes(command)) {
+    if (desktopIndex >= 0 && (!desktop || desktop.startsWith("--"))) throw new Error("--desktop needs a path.");
+    if (vaultIndex >= 0 && (!vault || vault.startsWith("--"))) throw new Error("--vault needs a path.");
+    if ((vaultIndex >= 0 || installObsidian) && !full) throw new Error("--vault and --install-obsidian require --full.");
+  }
   if (["help", "--help", "-h", "status", "next", "continue"].includes(command)) {
     printGuidance(await readGuidance(goalFile()), ["--help", "-h"].includes(command) ? "help" : command);
   }
@@ -495,8 +559,9 @@ async function main() {
       await goal("start", title);
     }
   }
+  else if (command === "route") printRoute(args);
   else if (command === "review") printReview(args.join(" "));
-  else if (command === "setup" || command === "install") await runSetup({ count, add, login, colors, desktop, nonInteractive: Boolean(count || add || args.includes("--yes")) });
+  else if (command === "setup" || command === "install") await runSetup({ count, add, login, colors, desktop, full, vault, installObsidian, desktopWizard, nonInteractive: Boolean(count || add || full || args.includes("--yes")) });
   else if (command === "learning") await runLearning(args);
   else if (command === "briefing") await runBriefing(args);
   else if (command === "skills") await runSkills(args);
@@ -531,7 +596,7 @@ async function main() {
   else if (command === "goal") await goal(args[0] || "status", args.slice(1).join(" "));
   else if (command === "phase") await phase(args[0]);
   else if (command === "doctor") console.log(JSON.stringify({ root: ROOT, sharedHome: SHARED_HOME, defaultHome: DEFAULT_HOME, node: process.version, platform: platform() }, null, 2));
-  else { console.log("Usage: cherkani-stack [help|start|status|next|continue|review|setup|install|setup-log|workspace|skills|learning|briefing|pipeline|quality|profile|desktop|multi-codex|begin|verify|finish|doctor|session|goal|phase] [--count N] [--add N] [--login]"); process.exitCode = 1; }
+  else { console.log("Usage: cherkani-stack [help|start|status|next|continue|route|review|setup|install|setup-log|workspace|skills|learning|briefing|pipeline|quality|profile|desktop|multi-codex|begin|verify|finish|doctor|session|goal|phase] [--count N] [--add N] [--login]"); process.exitCode = 1; }
 }
 
 main().catch((error) => { console.error(`cherkani-stack: ${error.message}`); process.exitCode = 1; });

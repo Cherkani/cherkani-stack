@@ -35,6 +35,14 @@ Founder brief → CEO review → Context → Spec → Taste → Architecture →
 Every phase has an entry condition, an artifact, an exit check, and a suggested
 next action. A task is not complete merely because code was written.
 
+## Harness routing and evidence
+
+Read `references/harness-principles.md` for task sizing, verification and
+recovery. Use the quick route for small reversible changes and the high-risk
+route for sensitive or consequential work. `cherkani-stack route` provides
+advisory steps. Use `finish --verify "command"` for fresh completion evidence.
+Select relevant skills and respect current permissions.
+
 ## Specialist skills and workspace
 
 For unfamiliar tasks, consult `references/specialist-routing.md` and use
@@ -207,6 +215,15 @@ recap after a divider when useful. Include a verified file location, tradeoff,
 and optional recall question. Offer a tech briefing on a morning greeting and
 browse current news only after opt-in. Diagrams are optional and should clarify
 real flows. Respect user requests to skip learning.
+
+## Solo developer release workflow
+
+Default to the owner's `develop` → `master` release flow where supported.
+Work on `develop`, prepare the version there, and open a merge request to
+`master` only when the owner is ready and authorizes the action. The approved
+merge triggers the configured production pipeline. Verify the deployed commit
+and follow the project release policy for tags and rollback. Read
+`references/solo-release-workflow.md` for the version and approval sequence.
 
 ## Verification and release
 

@@ -10,6 +10,13 @@ Added portable profile launchers, isolated VS Code data, configurable colors, de
 
 # Cherkani Stack Changelog
 
+## 2026-12-23
+
+- Documented the solo develop-to-master release and versioning workflow.
+
+- Added advisory task sizing and recorded verification for goal completion.
+- Documented evidence, recovery and permission boundaries with harness references.
+
 ## 2026-12-22
 
 - Added reusable poster and image prompting guidance with product cover examples.
