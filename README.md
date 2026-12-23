@@ -100,6 +100,47 @@ public RSS headlines from the last 48 hours. See the
 [learning and briefing guide](references/learning-and-briefings.md) for sources,
 privacy and maintenance.
 
+## Codex quota notifications on Ubuntu
+
+`cq` shows each configured Codex profile's quota. The optional systemd
+user timer checks every five minutes and sends desktop notifications through
+`notify-send`. It alerts when the five-hour window has at most one hour
+until reset, when at most 10% of quota remains, and when quota is exhausted.
+Alerts are deduplicated per profile and reset window. Time until reset and
+remaining usage are separate measures. The notifier does not switch models.
+
+```bash
+cherkani-stack quota setup    # install and enable locally
+cherkani-stack quota status   # inspect the timer
+cherkani-stack quota test     # send a test notification
+cherkani-stack quota preview  # preview pending alerts
+cherkani-stack quota disable  # stop and disable the timer
+cq --watch 60                 # terminal view
+```
+
+Setup requires Linux, systemd user services, Codex and a desktop notification
+service. Quota checks use the configured local Codex profiles. Notification
+state lives in `~/.local/state/cherkani-stack/`. Setup backs up an existing
+different `cq` before replacing it.
+
+## Ubuntu GNOME quota top bar
+
+Full setup installs the GNOME indicator on supported Linux desktops. Use the
+following commands to manage it separately.
+
+```bash
+cherkani-stack topbar setup
+cherkani-stack topbar status
+cherkani-stack topbar disable
+```
+
+The bar shows the remaining five-hour quota for each profile. Open its menu
+for full account names, five-hour and weekly windows, reset countdowns and a
+manual refresh. Data is refreshed every five minutes using local `cq --json`.
+Unknown data is shown as unavailable. GNOME may require logging out and back
+in to discover a newly installed extension on Wayland. Existing copies are
+backed up before replacement. This indicator does not change models or accounts.
+
 ## Daily CStack commands
 
 In Codex, use `$cstack help` to see where work stands and the next action.
@@ -303,3 +344,11 @@ own rules file.
 
 One goal, one lifecycle, explicit evidence, focused specialist skills, durable
 handoffs, and a clear next action after every command.
+
+
+## Visual work and tracking
+
+Cherkani Stack includes `cherkani-visual-work` for substantial feature planning.
+It connects role and logic review, privacy-safe baselines, design concepts,
+acceptance checks and session handoffs. Profile setup installs the skill.
+See `skills/cherkani-visual-work/SKILL.md` for the workflow.

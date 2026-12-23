@@ -168,6 +168,25 @@ deploy, migrate, canary, and verify rollback readiness.
 Record what worked, what failed, and what should change in the stack. Update
 one canonical instruction or skill only when evidence supports a lasting rule.
 
+## Visual work and tracking
+
+For substantial product or engineering work, use the installed
+`cherkani-visual-work` skill with Cherkani Stack. Record affected roles,
+current behavior, proposed actions and acceptance checks. Capture a
+privacy-safe local baseline for UI work, label reconstructions, and use
+Archify or Mermaid to explain logic and failure paths. Use synthetic
+concepts for requested design exploration. Review a functional preview
+before implementing uncertain UI changes. Keep evidence and next actions
+in the project handoff. Use a lighter route for small changes.
+
+For UI or desktop feature work, open the relevant running local web view in
+the integrated chat browser when available so the owner can follow progress.
+Reuse the tab, navigate to the affected route, and refresh after meaningful
+changes. Verify the visible state using privacy-safe local data. For native-only
+surfaces, use the native app and share safe screenshots when possible. Report
+any browser or runtime limitation. Keep external URLs and private data out of
+the preview unless authorized.
+
 ## Design quality gate
 
 For every UI or design task, use the relevant minimum gate:

@@ -11,6 +11,7 @@ try {
  run(['setup','--count','2','--color','#123456','--color','purple']);
  const file=join(temp,'shared','cherkani-stack','install.json');
  const first=JSON.parse(await readFile(file,'utf8'));
+ assert.match(await readFile(join(first.profiles[0].home,'skills','cherkani-visual-work','SKILL.md'),'utf8'),/Cherkani visual work/);
  assert.equal(first.profiles.length,2); assert.equal(first.profiles[0].color,'#123456');
  run(['setup','--add','1']);
  const next=JSON.parse(await readFile(file,'utf8')); assert.equal(next.profiles.length,3); assert.equal(next.profiles[0].home,first.profiles[0].home);

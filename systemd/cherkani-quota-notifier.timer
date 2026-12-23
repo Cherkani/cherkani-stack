@@ -1,0 +1,11 @@
+[Unit]
+Description=Check Codex quota every five minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=30s
+Unit=cherkani-quota-notifier.service
+
+[Install]
+WantedBy=timers.target

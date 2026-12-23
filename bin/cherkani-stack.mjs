@@ -80,7 +80,7 @@ async function configureProfile(name, profileHome, sharedSessions) {
     await copyDir(join(ROOT, "references"), join(installedSkill, "references"));
     await removeStaleReferences(join(installedSkill, "references"));
   }
-  for (const name of ["cstack", "cstack-feature-review"]) {
+  for (const name of ["cstack", "cstack-feature-review", "cherkani-visual-work"]) {
     await copyDir(join(ROOT, "skills", name), join(profileHome, "skills", name));
   }
   await writeManaged(join(profileHome, "AGENTS.md"), await readFile(join(ROOT, "AGENTS.md"), "utf8"));
@@ -195,7 +195,7 @@ async function setup({ count: requestedCount, add: requestedAdd, nonInteractive 
   await writeManaged(join(SHARED_HOME, "AGENTS.md"), await readFile(join(ROOT, "AGENTS.md"), "utf8"));
   const sharedSkill = join(SHARED_HOME, "skills", "cherkani-stack");
   await copyDir(join(ROOT, "skills", "cherkani-stack"), sharedSkill);
-  for (const name of ["cstack", "cstack-feature-review"]) {
+  for (const name of ["cstack", "cstack-feature-review", "cherkani-visual-work"]) {
     await copyDir(join(ROOT, "skills", name), join(SHARED_HOME, "skills", name));
   }
   await copyDir(join(ROOT, "references"), join(sharedSkill, "references"));
@@ -240,6 +240,11 @@ async function setup({ count: requestedCount, add: requestedAdd, nonInteractive 
     await runSkills(["setup"]);
   }
   if (full) {
+    if (platform() === "linux" && process.env.XDG_CURRENT_DESKTOP?.toLowerCase().includes("gnome") && !process.env.CHERKANI_SKIP_TOPBAR) {
+      ui.step("Setting up the GNOME quota indicator");
+      const result = spawnSync("bash", [join(ROOT, "scripts", "install-quota-topbar.sh")], { stdio: "inherit" });
+      if (result.status !== 0) console.log("Next: run cherkani-stack topbar setup from your GNOME session.");
+    }
     ui.step("Installing reviewed starter skills");
     await installStarterBundle();
     ui.step("Configuring the Obsidian workspace");
@@ -570,6 +575,37 @@ async function main() {
   else if (command === "quality") await runQuality(args);
   else if (command === "setup-log") await showSetupLog(args.includes("--follow"));
   else if (command === "desktop") await runDesktop(args);
+  else if (command === "topbar") {
+    if (platform() !== "linux") throw new Error("The topbar indicator requires Linux with GNOME Shell.");
+    const action = args[0];
+    let commandArgs;
+    if (action === "setup") commandArgs = ["bash", [join(ROOT, "scripts", "install-quota-topbar.sh")]];
+    else if (action === "status" || action === "disable")
+      commandArgs = ["bash", [join(ROOT, "scripts", "quota-topbar-control.sh"), action]];
+    else throw new Error("Usage: cherkani-stack topbar setup|status|disable");
+    const result = spawnSync(commandArgs[0], commandArgs[1], { stdio: "inherit" });
+    if (result.error) throw result.error;
+    process.exitCode = result.status ?? 1;
+  }
+  else if (command === "quota") {
+    const action = args[0];
+    if (platform() !== "linux") throw new Error("Quota notifications require Linux and systemd.");
+    let command, commandArgs;
+    if (action === "setup") {
+      command = "bash"; commandArgs = [join(ROOT, "scripts", "install-quota-notifier.sh")];
+    } else if (action === "status") {
+      command = "systemctl"; commandArgs = ["--user", "status", "cherkani-quota-notifier.timer", "--no-pager"];
+    } else if (action === "disable") {
+      command = "systemctl"; commandArgs = ["--user", "disable", "--now", "cherkani-quota-notifier.timer"];
+    } else if (action === "test") {
+      command = join(ROOT, "bin", "cq"); commandArgs = ["--test-notification"];
+    } else if (action === "preview") {
+      command = join(ROOT, "bin", "cq"); commandArgs = ["--notify", "--dry-run"];
+    } else throw new Error("Usage: cherkani-stack quota setup|status|test|preview|disable");
+    const result = spawnSync(command, commandArgs, { stdio: "inherit" });
+    if (result.error) throw result.error;
+    if (result.status !== 0) process.exitCode = result.status || 1;
+  }
   else if (command === "profile") {
     const [action, id, value, ...rest] = args;
     if (action === "list") console.log(JSON.stringify((await readProfiles()).profiles, null, 2));
@@ -596,7 +632,7 @@ async function main() {
   else if (command === "goal") await goal(args[0] || "status", args.slice(1).join(" "));
   else if (command === "phase") await phase(args[0]);
   else if (command === "doctor") console.log(JSON.stringify({ root: ROOT, sharedHome: SHARED_HOME, defaultHome: DEFAULT_HOME, node: process.version, platform: platform() }, null, 2));
-  else { console.log("Usage: cherkani-stack [help|start|status|next|continue|route|review|setup|install|setup-log|workspace|skills|learning|briefing|pipeline|quality|profile|desktop|multi-codex|begin|verify|finish|doctor|session|goal|phase] [--count N] [--add N] [--login]"); process.exitCode = 1; }
+  else { console.log("Usage: cherkani-stack [help|start|status|next|continue|route|review|setup|install|setup-log|workspace|skills|learning|briefing|pipeline|quality|quota|topbar|profile|desktop|multi-codex|begin|verify|finish|doctor|session|goal|phase] [--count N] [--add N] [--login]"); process.exitCode = 1; }
 }
 
 main().catch((error) => { console.error(`cherkani-stack: ${error.message}`); process.exitCode = 1; });

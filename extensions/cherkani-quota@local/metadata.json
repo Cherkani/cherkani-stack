@@ -1,0 +1,7 @@
+{
+  "uuid": "cherkani-quota@local",
+  "name": "Cherkani Codex Quota",
+  "description": "Codex account quota and reset times from the local Cherkani Stack profiles.",
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "version": 1
+}

@@ -12,6 +12,13 @@ Added portable profile launchers, isolated VS Code data, configurable colors, de
 
 ## 2026-12-23
 
+- Added a GNOME quota top-bar indicator, full-setup integration and local management commands.
+
+- Added local quota notifications for reset proximity, low quota and exhaustion.
+- Added integrated browser follow-along guidance for UI and desktop feature work.
+
+- Added the reusable visual work and tracking skill to profile setup.
+
 - Added task-specific skill assessment, local integrity checks and explicit private usage records.
 
 - Added pinned Archify and Archify PR to the starter bundle with a scoped size allowance.

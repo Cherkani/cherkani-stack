@@ -9,6 +9,13 @@ Use this skill as the single entrypoint for Cherkani development work. Cherkani
 Stack coordinates the best parts of CStack, GStack, and specialist engineering
 skills; none becomes a competing parent router.
 
+## Visual work
+
+For substantial product or engineering work, use the installed
+`cherkani-visual-work` skill when available. Capture safe baseline evidence,
+map roles and logic, review requested concepts and track acceptance checks.
+Keep the route proportional to the task.
+
 ## Workflow
 
 1. Follow the user's selected task until its acceptance checks are verified

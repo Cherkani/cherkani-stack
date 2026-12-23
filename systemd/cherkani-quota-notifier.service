@@ -1,0 +1,6 @@
+[Unit]
+Description=Check Codex profile quota notifications
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/cq --notify
