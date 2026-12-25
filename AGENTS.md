@@ -248,7 +248,16 @@ real flows. Respect user requests to skip learning.
 
 ## Solo developer release workflow
 
+For the Cherkani Stack (CStack) repository itself, the owner has a standing
+preference and authorization to commit task changes and push directly to
+`main`. Do not create feature branches or pull requests for CStack.
+Verify the changes and remote state first. Preserve unrelated work and never
+force-push. If `main` has diverged or branch protection blocks the push, report
+the blocker and resolve it safely without creating a branch. This authorization
+does not cover deployments, other repositories or production changes.
+
 Default to the owner's `develop` → `master` release flow where supported.
+The CStack repository follows the direct-to-`main` rule above.
 Work on `develop`, prepare the version there, and open a merge request to
 `master` only when the owner is ready and authorizes the action. The approved
 merge triggers the configured production pipeline. Verify the deployed commit
@@ -263,7 +272,8 @@ report what passed, what remains, and whether deployment occurred. End the
 response using `references/reporting.md` and choose the situation-specific next
 action from `references/next-actions.md`.
 
-Never push, deploy, apply remote migrations, change production data, run
+The CStack direct-to-`main` authorization above applies to pushes only.
+Never otherwise push without current-task approval. Never deploy, apply remote migrations, change production data, run
 irreversible infrastructure changes, or modify external tracking without
 explicit approval in the current task. Never print or persist secrets.
 

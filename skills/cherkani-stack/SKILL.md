@@ -72,7 +72,10 @@ work when a runnable composition is available. Keep it open for feedback. Check 
 ## Non-negotiables
 
 - Follow the user's explicit approvals and project rules.
-- Never push, deploy, apply remote migrations, modify production data, or write
+- For CStack itself, the owner authorizes verified commits directly to
+  `main` without creating branches or pull requests. Preserve unrelated work
+  and never force-push. Other repositories require current-task push approval.
+- Never deploy, apply remote migrations, modify production data, or write
   external tracking without current-task approval.
 - Reuse existing components and dependencies before adding new ones.
 - For UI work, complete the design, accessibility, theme, and browser-review
