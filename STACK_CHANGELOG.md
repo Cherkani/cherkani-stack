@@ -111,3 +111,8 @@ Added portable profile launchers, isolated VS Code data, configurable colors, de
 
 - Added reference preview, link, notes and decisions to the local selection board.
 - Documented timecoded multi-clip planning and review of reference techniques.
+
+## Live editing preview
+
+- Added a Remotion Studio launcher and a live-preview workflow with verification
+  and timestamp feedback guidance.

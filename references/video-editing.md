@@ -275,3 +275,35 @@ Example prompt
 > Inspect each clip and show a timecoded story with source ranges and
 > transitions. Study my reference at 00:04 and preview a similar directional
 > transition on my footage. Let me choose before the full render.
+
+## Live editing preview
+
+For editing requests, offer a single playable Remotion Studio composition
+covering the whole planned video. After story approval, create a runnable
+composition early, with the selected footage and the full sequence. Mark
+unfinished sections as placeholders. Keep the composition and its timing
+data in the editable project. Add effects incrementally and keep Studio
+running so code changes refresh the preview.
+
+Start it from the project directory:
+
+```bash
+cherkani-stack video live src/index.tsx --project /path/to/project
+```
+
+Use the actual entry file. The command starts Remotion Studio and normally
+opens the system browser. If using the integrated browser, add `--no-open`,
+open the exact local URL printed by Studio and verify it loads. Keep the
+process running in a separate terminal session while editing. Check the
+composition plays, seeks and includes the entire intended duration. Test a
+small change and confirm the preview refreshes. Report any failed checks.
+Studio may listen on network interfaces. Use a trusted network and stop it
+when finished. A compatible Remotion project and dependencies are required.
+
+Invite timestamp feedback, for example “At 00:35 slow the transition.”
+Update the composition, check the affected section and preserve earlier
+versions. Studio playback can be slow on heavy footage. Use proxies or render
+a short preview when necessary. Remotion code changes do not automatically
+update a Kdenlive project. If delivering both, verify each separately.
+Kdenlive's Project Monitor and timeline are the alternative for native
+manual editing. Avoid simultaneous writes to the same project.

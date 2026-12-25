@@ -66,7 +66,8 @@ For `$cstack video <task>` or requests to edit footage, read
 video-studio and the relevant installed stage skills when available. Prefer a
 short preview, explain choices simply and preserve editable files. Use Kdenlive
 for timeline control, Remotion for custom motion and FFmpeg for processing
-when useful. Check actual exports and report unverified steps.
+when useful. Open and verify a live Remotion Studio preview for editing
+work when a runnable composition is available. Keep it open for feedback. Check actual exports and report unverified steps.
 
 ## Non-negotiables
 

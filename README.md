@@ -33,6 +33,123 @@ flowchart TD
 The route selector provides advice. Codex assesses risk and follows project
 rules. Tracked goal completion requires recorded successful verification.
 
+## Video editing with Codex
+
+CStack guides a beginner-friendly workflow for travel vlogs, Reels, Stories
+and Shorts. Keep your original footage in a folder and tell Codex your story,
+target length and preferred format.
+
+```text
+$cstack video plan a 120-second travel vlog from ./Italy-trip.
+Inspect my selected clips, suggest a story and transitions, and show me
+a timecoded plan before editing. Open a live preview when the project runs.
+```
+
+### What happens
+
+1. **Select footage.** Codex can create a local selection board with
+   `cherkani-stack video catalog ./Italy-trip --output ./italy-board`.
+   Open `italy-board/index.html`, preview clips, include or skip them,
+   add timestamp notes and export your choices for Codex.
+2. **Review the story.** Codex inspects the footage and proposes source ranges,
+   timeline positions, framing, transitions, captions and sound. For 50+
+   clips, group the sequence into chapters and vary the pacing.
+3. **Add inspiration.** Share a CapCut template link or an authorized local
+   reference video. The board accepts a reference path, link and notes. Ask
+   Codex to explain a moment, preview a similar technique on your footage
+   and let you choose what to use.
+4. **Watch the edit.** Once a Remotion composition is runnable, Codex can start
+   Studio with `cherkani-stack video live src/index.tsx --project /path/to/project`.
+   Use the actual entry file. Studio opens in the browser and refreshes as
+   code changes. Keep the process running during editing.
+5. **Review and finish.** Play or seek through the composition, request
+   changes by timestamp, and save the editable project and MP4 export.
+   Kdenlive can provide a native timeline for manual finishing. Changes in
+   Remotion and Kdenlive do not automatically synchronize.
+
+### Editing at a glance
+
+```mermaid
+flowchart TD
+  A["Your footage folder"] --> B["Codex inspects clips"]
+  B --> C["Selection board · you include or skip"]
+  C --> D["Story plan · chapters and timestamps"]
+  R["CapCut link or reference video"] --> S["Review techniques together"]
+  S --> D
+  D --> E["Remotion Studio · live preview"]
+  E --> F{"Happy with the edit?"}
+  F -->|Changes| D
+  F -->|Yes| G["Editable project + MP4 export"]
+```
+
+### How clips become a story
+
+This example shows a 120-second travel vlog. Each chapter can contain many
+short clips. Your actual sequence depends on the footage.
+
+```mermaid
+flowchart LR
+  A["0–5s · Scenic hook"] --> B["5–20s · Journey"]
+  B --> C["20–65s · Explore"]
+  C --> D["65–85s · Food"]
+  D --> E["85–105s · Experiences"]
+  E --> F["105–120s · Farewell"]
+```
+
+| Source clip | Source time | Position in edit | Suggested connection |
+|---|---|---|---|
+| airport.mp4 | 00:04–00:07 | 00:05–00:08 | Cut on walking motion |
+| flight.mp4 | 00:10–00:14 | 00:08–00:12 | Match the direction of movement |
+| city.mp4 | 00:02–00:06 | 00:12–00:16 | Clean cut to a wide view |
+
+Source time is the position inside the original file. Edit time is the
+position in the finished sequence. These values are examples.
+
+### Borrow a transition
+
+```mermaid
+flowchart LR
+  A["Reference at 00:04"] --> B["Observe zoom direction and speed"]
+  B --> C["Choose two compatible clips"]
+  C --> D["Preview a similar transition"]
+  D --> E{"Use, adjust or skip?"}
+```
+
+A reference link may require a playable local copy for motion analysis.
+CapCut effects do not automatically transfer into other editors.
+
+### Live feedback loop
+
+```mermaid
+sequenceDiagram
+  participant You
+  participant Codex
+  participant Studio as Remotion Studio
+  Codex->>Studio: Start runnable composition
+  You->>Studio: Play or seek to 00:35
+  You->>Codex: Slow this transition
+  Codex->>Studio: Update composition
+  Studio-->>You: Refreshed preview
+  You->>Codex: Approve or request another change
+```
+
+### Useful requests
+
+- “At 00:35, slow down the transition and keep the street sound.”
+- “Use the sunset as the ending and skip the blurry clip.”
+- “I like the zoom at 00:04 in this reference. Show a short preview using my clips.”
+
+The selection board runs locally and does not analyze footage by itself.
+Codex performs the analysis with available tools. Reference links may be
+inaccessible, in which case share a local copy you are permitted to use.
+Studio playback depends on project dependencies and device performance.
+Studio may listen on network interfaces, so use a trusted network and stop
+it when finished.
+
+See the [video editing guide](references/video-editing.md) and
+[editing handbook](references/video-editing-handbook.md) for setup, tool
+choices, planning and review.
+
 ## Install the full stack
 
 ```sh
