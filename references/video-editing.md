@@ -1,5 +1,8 @@
 # Video editing with Codex
 
+See [editing research and recipes](video-editing-research.md) for community
+findings, transition ideas and source links.
+
 Use this route for Reels, Stories, Shorts, travel vlogs and other footage edits.
 Explain choices in plain language. The owner is learning and may describe a look
 instead of naming an effect. Suggest a small first version and explain one or

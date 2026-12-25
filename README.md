@@ -109,7 +109,8 @@ changes between editors do not automatically synchronize. Use a trusted
 network for Studio and stop it when finished.
 
 [Video editing guide](references/video-editing.md) ·
-[Editing handbook](references/video-editing-handbook.md)
+[Editing handbook](references/video-editing-handbook.md) ·
+[Editing research and recipes](references/video-editing-research.md)
 
 ## Setup and tools
 
