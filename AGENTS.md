@@ -168,6 +168,14 @@ deploy, migrate, canary, and verify rollback readiness.
 Record what worked, what failed, and what should change in the stack. Update
 one canonical instruction or skill only when evidence supports a lasting rule.
 
+## Video editing
+
+For video, Reel, Story, Shorts and vlog editing, read
+`references/video-editing.md`. Use the smallest suitable route with the
+installed video-studio skills and available local tools. Explain choices for a
+beginner, preserve source footage and editable projects, and inspect previews
+and final exports. Ask before publishing or incurring external costs.
+
 ## Visual work and tracking
 
 For substantial product or engineering work, use the installed

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CStack · Video selection</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111722;color:#e8eef8;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:24px}h1,h2,p{margin:0 0 12px}h1{font-size:2rem}
+section,.card{background:#1d2635;border:1px solid #354158;border-radius:14px;padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{margin:0;overflow:hidden}.card[data-choice=include]{border-color:#65dcb0}.card[data-choice=skip]{opacity:.65}
+img,video{width:100%;max-height:240px;object-fit:contain;background:#0a101a;border-radius:8px}
+.thumbs{display:flex;gap:4px;margin:8px 0}.thumbs button{width:33%;padding:0;border:0;background:none}
+.thumbs img{height:70px}button,select,input,textarea{font:inherit;border-radius:8px;border:1px solid #52627c;background:#151e2c;color:inherit;padding:8px}
+button{cursor:pointer}button.primary{background:#78e3bc;color:#11251d;font-weight:700}
+label{display:block;margin:8px 0 4px}textarea,select,input:not([type=file]){width:100%}
+small,.muted{color:#afbdd1}h3{overflow-wrap:anywhere;margin:8px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.actions input{max-width:250px}
+</style>
+<main>
+<h1>Video selection board</h1>
+<p class="muted">Preview your media, choose what to use, and tell Codex how you want the story to feel. Files stay on your laptop.</p>
+<section>
+<h2>Creative brief</h2>
+<label for="style">Style</label>
+<select id="style"><option value="undecided">Help me choose</option><option>Cinematic travel</option><option>Energetic Reel</option><option>Personal vlog</option><option>Luxury travel</option><option>Instagram Story</option><option>Custom</option></select>
+<label for="brief">Your story, audience or instructions</label>
+<textarea id="brief" rows="3" placeholder="A weekend in the mountains. Keep the sunrise and food scenes."></textarea>
+<label for="format">Format</label>
+<select id="format"><option>Reel / Story · 9:16</option><option>Vlog · 16:9</option><option>Square · 1:1</option></select>
+<label for="length">Target seconds</label><input id="length" type="number" min="1" value="30">
+<div id="ideas"></div>
+<label for="concept">Story choice</label><select id="concept"><option value="">Help me choose</option></select>
+</section>
+<section>
+<div class="actions"><button class="primary" id="save">Export choices for Codex</button>
+<label>Restore choices <input id="restore" type="file" accept=".json,application/json"></label></div>
+<p id="count" class="muted"></p><p class="muted">Export saves a JSON file to your downloads. Give its path to Codex. Export again after changes.</p>
+</section>
+<div class="grid" id="cards"></div>
+</main>
+<script>
+const catalog = /*CATALOG*/null;
+const state = {source:catalog.source, style:'undecided',brief:'',concept:'',format:'Reel / Story · 9:16',length:30,items:{}};
+const el = id => document.getElementById(id);
+const node = (tag,txt) => {const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n};
+function counts(){
+ const values=Object.values(state.items);
+ el('count').textContent=['include','skip','undecided'].map(k=>values.filter(x=>x.choice===k).length+' '+k).join(' · ');
+}
+for(const id of ['style','brief','format','length','concept']) el(id).addEventListener('input',()=>{state[id]=el(id).value});
+if(catalog.concepts?.length){
+ const heading=node('h3','Suggested stories');el('ideas').append(heading);
+ for(const [i,idea] of catalog.concepts.entries()){
+  const title=typeof idea==='string'?idea:idea.title||'Story '+(i+1);
+  const p=node('p',typeof idea==='string'?idea:[title,idea.description].filter(Boolean).join(' — '));el('ideas').append(p);
+  const option=node('option',title);option.value=String(i);el('concept').append(option);
+ }
+}
+for(const item of catalog.items){
+ state.items[item.id]={name:item.name,path:item.path,choice:'undecided',notes:''};
+ const card=node('article');card.className='card';card.dataset.choice='undecided';
+ const media=item.kind==='video'?node('video'):node('img');
+ if(item.kind==='video'){media.controls=true;media.preload='none';media.src=item.url}
+ else {media.src=item.url;media.alt=item.name}
+ if(item.kind==='video'&&item.previews?.length) media.poster=item.previews[0].src;
+ card.append(media);
+ const thumbs=node('div');thumbs.className='thumbs';
+ for(const preview of item.previews||[]){
+   const b=node('button');b.type='button';b.title='Preview at '+preview.time+'s';
+   const img=node('img');img.src=preview.src;img.alt=b.title;b.append(img);
+   b.onclick=()=>{if(item.kind==='video'){media.currentTime=preview.time;media.play().catch(()=>{})}};
+   thumbs.append(b);
+ }
+ card.append(thumbs,node('h3',item.name),node('small',[item.id,item.duration!=null?item.duration+'s':'Image',item.width&&item.height?item.width+'×'+item.height:''].filter(Boolean).join(' · ')));
+ card.append(node('p',item.description||'Description pending. Ask Codex to inspect this clip.'));
+ if(item.suggestion) card.append(node('p','Suggestion: '+item.suggestion));
+ if(item.error)card.append(node('p','Preview unavailable: '+item.error));
+ const select=node('select');select.setAttribute('aria-label','Use '+item.name);
+ for(const [value,label] of [['undecided','Undecided'],['include','Include'],['skip','Skip']]){const o=node('option',label);o.value=value;select.append(o)}
+ select.onchange=()=>{state.items[item.id].choice=select.value;card.dataset.choice=select.value;counts()};
+ const notes=node('textarea');notes.rows=2;notes.placeholder='Notes or time range, e.g. use 00:05–00:09';
+ notes.setAttribute('aria-label','Notes for '+item.name);notes.oninput=()=>state.items[item.id].notes=notes.value;
+ card.append(select,notes);card._restore=(v)=>{select.value=v.choice||'undecided';notes.value=v.notes||'';select.onchange();state.items[item.id].notes=notes.value};
+ card.dataset.id=item.id;el('cards').append(card);
+}
+el('save').onclick=()=>{
+ const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=node('a');a.href=url;a.download='cstack-video-choices.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+el('restore').onchange=async(e)=>{
+ try{
+  const data=JSON.parse(await e.target.files[0].text());
+  if(data.source!==state.source||!data.items)throw Error('This selection belongs to a different folder.');
+  for(const key of ['style','brief','format','length','concept']){if(data[key]!=null){state[key]=data[key];el(key).value=data[key]}}
+  for(const card of el('cards').children){const v=data.items[card.dataset.id];if(v&&v.path===state.items[card.dataset.id].path&&['include','skip','undecided'].includes(v.choice))card._restore(v)}
+ }catch(err){alert('Could not restore choices: '+err.message)}
+};
+counts();
+</script></html>

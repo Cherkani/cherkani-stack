@@ -59,6 +59,15 @@ guidance and do not perform browser investigation or implementation.
 
 - For poster, cover, thumbnail and image-prompt requests, read `references/visual-prompting.md`. Use the image-generation skill or tool when relevant. In Codex, `$cstack poster <project>` can request this route.
 
+## Video editing
+
+For `$cstack video <task>` or requests to edit footage, read
+`references/video-editing.md` in the stack repository. Route through
+video-studio and the relevant installed stage skills when available. Prefer a
+short preview, explain choices simply and preserve editable files. Use Kdenlive
+for timeline control, Remotion for custom motion and FFmpeg for processing
+when useful. Check actual exports and report unverified steps.
+
 ## Non-negotiables
 
 - Follow the user's explicit approvals and project rules.

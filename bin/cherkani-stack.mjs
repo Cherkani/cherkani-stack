@@ -567,6 +567,28 @@ async function main() {
   else if (command === "route") printRoute(args);
   else if (command === "review") printReview(args.join(" "));
   else if (command === "setup" || command === "install") await runSetup({ count, add, login, colors, desktop, full, vault, installObsidian, desktopWizard, nonInteractive: Boolean(count || add || full || args.includes("--yes")) });
+  else if (command === "video") {
+    if (args[0] === "setup") {
+      const result = spawnSync("python3", [join(ROOT, "scripts", "video-setup.py"), ...args.slice(1)], { stdio: "inherit" });
+      if (result.error) throw result.error;
+      process.exitCode = result.status ?? 1;
+    } else if (args[0] === "study" || args[0] === "knowledge") {
+      const options = args[0] === "study" ? args.slice(1) : ["--init-knowledge", ...args.slice(1)];
+      const result = spawnSync("python3", [join(ROOT, "scripts", "video-study.py"), ...options], { stdio: "inherit" });
+      if (result.error) throw result.error;
+      process.exitCode = result.status ?? 1;
+    } else if (args[0] === "catalog") {
+      const result = spawnSync("python3", [join(ROOT, "scripts", "video-catalog.py"), ...args.slice(1)], { stdio: "inherit" });
+      if (result.error) throw result.error;
+      process.exitCode = result.status ?? 1;
+    } else {
+      console.log('Video guide: ' + join(ROOT, "references", "video-editing.md"));
+      console.log('Setup: cherkani-stack video setup');
+      console.log('Study: cherkani-stack video study "/path/to/reference.mp4" [--profile]');
+      console.log('Knowledge: cherkani-stack video knowledge');
+      console.log('Next: cherkani-stack video catalog "/path/to/footage" --output "/path/to/new-board"');
+    }
+  }
   else if (command === "learning") await runLearning(args);
   else if (command === "briefing") await runBriefing(args);
   else if (command === "skills") await runSkills(args);
@@ -632,7 +654,7 @@ async function main() {
   else if (command === "goal") await goal(args[0] || "status", args.slice(1).join(" "));
   else if (command === "phase") await phase(args[0]);
   else if (command === "doctor") console.log(JSON.stringify({ root: ROOT, sharedHome: SHARED_HOME, defaultHome: DEFAULT_HOME, node: process.version, platform: platform() }, null, 2));
-  else { console.log("Usage: cherkani-stack [help|start|status|next|continue|route|review|setup|install|setup-log|workspace|skills|learning|briefing|pipeline|quality|quota|topbar|profile|desktop|multi-codex|begin|verify|finish|doctor|session|goal|phase] [--count N] [--add N] [--login]"); process.exitCode = 1; }
+  else { console.log("Usage: cherkani-stack [help|start|status|next|continue|route|review|setup|install|setup-log|workspace|skills|video|learning|briefing|pipeline|quality|quota|topbar|profile|desktop|multi-codex|begin|verify|finish|doctor|session|goal|phase] [--count N] [--add N] [--login]"); process.exitCode = 1; }
 }
 
 main().catch((error) => { console.error(`cherkani-stack: ${error.message}`); process.exitCode = 1; });

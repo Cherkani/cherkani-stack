@@ -10,6 +10,11 @@ Added portable profile launchers, isolated VS Code data, configurable colors, de
 
 # Cherkani Stack Changelog
 
+## Video editing and reference studies
+
+- Added beginner video routing, local clip selection, reference studies and a knowledge handbook.
+- Added a pinned video skill installer and local analyzer setup.
+
 ## 2026-12-23
 
 - Added a GNOME quota top-bar indicator, full-setup integration and local management commands.

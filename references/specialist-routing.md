@@ -15,7 +15,7 @@ command ranks local descriptions and does not download anything.
 | Auth, data boundaries, security | Cloudflare security audit guidance and project tests | High-risk paths need a scoped audit |
 | Architecture | Archify diagram or project ADR | A diagram clarifies real dependencies |
 | UI | Existing design system, then one of Impeccable, Hallmark, Uns­lop or UI UX Pro Max | User-facing design needs critique |
-| Video | HyperFrames | The task actually involves video rendering |
+| Video | Read video-editing.md; video-studio and relevant stage skills | Use Kdenlive, Remotion or FFmpeg when the edit needs them |
 | Build and release | Project checks, GStack build-check or canary, GitHub pipeline report | Deployment evidence is needed |
 | Memory | Project handoffs and optional Obsidian notes | Evaluate a separate memory service only with consent |
 
