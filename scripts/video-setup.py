@@ -12,7 +12,13 @@ SOURCES = {
     'cinematic': ('https://github.com/qingyunAGI/qingyun-cine-skill.git', '7104a5b3be6fc832e25ed4beb352556c52242573'),
     'ripple': ('https://github.com/conmeara/ripple.git', '2ef88ed5fce6dd2896ef250da1c7ca2d34eca4c4'),
     'remotion': ('https://github.com/remotion-dev/agent-plugin.git', 'ec5f72d2583e9550978b26e838e16c3f295d1264'),
+    'open-edits': ('https://github.com/kevinbadi/open-edits.git', '7fbd74651ea945711792b207e8a9f0a167f78132'),
+    'vidmoat': ('https://github.com/vidmoat/skills.git', 'ec2c2a944a2d4524d4b3affc6af315511946d6b5'),
 }
+
+VIDMOAT_SKILLS = ('audio-ducking', 'caption-styling', 'production-motion',
+                  'pacing', 'music-bed', 'sound-designer', 'vlog-editor',
+                  'colourist', 'j-l-cuts', 'motion-graphics')
 
 
 def run(*args):
@@ -57,11 +63,23 @@ def main():
     link(sources / 'cinematic', skills / 'qingyun-cine-skill')
     link(sources / 'ripple/skills/ripple', skills / 'ripple')
     link(sources / 'ripple/bin/ripple', Path.home() / '.local/bin/ripple')
+    link(sources / 'open-edits/skills/reverse-engineer', skills / 'reverse-engineer')
+    for name in VIDMOAT_SKILLS:
+        group = 'core' if name in ('audio-ducking', 'caption-styling') else 'vidmoat'
+        link(sources / 'vidmoat/skills' / group / name, skills / name)
     env = base / 'analyzer-env'
     if not (env / 'bin/python').is_file():
         run(sys.executable, '-m', 'venv', env)
         run(env / 'bin/python', '-m', 'pip', 'install', 'librosa>=0.11,<0.12',
-            'numpy>=2,<3', 'opencv-python-headless>=4.11,<5', 'soundfile>=0.13,<0.14')
+            'numpy>=2,<3', 'opencv-python-headless>=4.11,<5', 'soundfile>=0.13,<0.14',
+            'Pillow>=10,<13')
+    elif subprocess.run([str(env / 'bin/python'), '-c', 'import PIL'],
+                        capture_output=True).returncode:
+        if subprocess.run([str(env / 'bin/python'), '-m', 'pip', '--version'],
+                          capture_output=True).returncode == 0:
+            run(env / 'bin/python', '-m', 'pip', 'install', 'Pillow>=10,<13')
+        else:
+            run('uv', 'pip', 'install', '--python', env / 'bin/python', 'Pillow>=10,<13')
     # Keep npm dependencies inside the tools directory.
     if not (base / 'node_modules/.bin/ovs').is_file():
         run('npm', 'install', '--prefix', base, '--no-audit', '--no-fund',

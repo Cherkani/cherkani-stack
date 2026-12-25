@@ -48,6 +48,25 @@ upload private footage without permission.
 
 ## Learn from the owner's finished edits
 
+The optional `reverse-engineer` skill provides a second measurement workflow.
+For a local reference, use the installed analyzer Python and skill script
+with `--file`, `--slug` and a new `--out` directory. Review its sheets and
+report before interpreting style. Keep source media private and avoid the
+skill's URL-download or automatic update paths. The standard CStack study
+command remains the default.
+
+Use `pacing`, `production-motion`, `j-l-cuts`, `music-bed`,
+`sound-designer`, `audio-ducking`, `vlog-editor`, `colourist`,
+`caption-styling` and `motion-graphics` as focused craft references when
+relevant. Some Vidmoat instructions name proprietary editor actions. Translate
+the technique to the available Kdenlive, Remotion or FFmpeg tools and verify
+the result. Those actions require the corresponding service and are not
+installed by CStack.
+
+The pinned sources retain their license files. Open Edits is MIT. Vidmoat
+code is Apache-2.0 and its skill text is CC BY 4.0. Preserve attribution and
+license notices when redistributing adapted material.
+
 Study each supplied local finished video with the command above. Compare
 observed pacing, transitions, sound and music characteristics across examples.
 Confirm which recurring traits the owner wants before recording standing

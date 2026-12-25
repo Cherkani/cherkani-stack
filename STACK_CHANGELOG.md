@@ -116,3 +116,7 @@ Added portable profile launchers, isolated VS Code data, configurable colors, de
 
 - Added a Remotion Studio launcher and a live-preview workflow with verification
   and timestamp feedback guidance.
+
+## Reference analysis skills
+
+- Added pinned Open Edits reference analysis and selected Vidmoat editing craft skills to video setup.
