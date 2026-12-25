@@ -46,6 +46,14 @@ automatically understand every transition or listen semantically. Optional
 cloud audio analysis needs separate credentials and authorization. Do not
 upload private footage without permission.
 
+## Learn from the owner's finished edits
+
+Study each supplied local finished video with the command above. Compare
+observed pacing, transitions, sound and music characteristics across examples.
+Confirm which recurring traits the owner wants before recording standing
+preferences in private project notes or VIDEO.md. Use licensed audio for new
+edits. See [reference learning recipes](video-editing-research.md#learn-from-your-own-finished-videos).
+
 ## Clip selection and creative inspiration
 
 For `$cstack video analyze <folder>`, offer the local selection board. It is
