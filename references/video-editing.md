@@ -225,3 +225,53 @@ footage is sent by the setup or local study commands.
 
 To use a different tools directory, pass `--tools PATH` to setup. Set
 `CSTACK_ANALYZER_PYTHON` if the analyzer environment lives elsewhere.
+
+## Plan a long travel edit
+
+For a two-minute film with 50 or more clips, make the plan before rendering.
+Inspect each candidate clip, sampling additional moments and listening when
+possible. Record its filename, usable source range, visible action, framing,
+motion, sound, quality and uncertainty. Mark unused clips with a reason.
+Respect included and excluded clips and timestamp notes. If all included clips
+cannot fit comfortably, explain the tradeoff and ask which constraint to adjust.
+
+Group shots into chapters such as arrival, exploration, experience and
+farewell. Build a timecoded sequence with source in/out, timeline in/out,
+story purpose, framing, transition to the next shot, sound and text. Explain
+why each transition fits both adjacent shots. Prefer clean cuts where movement
+or composition already connects them. Check total duration, overlaps,
+available source handles and readable caption time. Vary shot lengths to
+give important moments room. Flag unknowns instead of inventing locations.
+
+Show the plan and a short representative preview when practical. Let the
+owner approve the story and reference choices before a full render. Save the
+plan alongside the editable project so a timestamp can be revised.
+
+## Review a template together
+
+Ask for a CapCut template link, screenshot or authorized local reference.
+Inspect what is accessible. A screenshot can show styling, while motion
+timing needs a playable video. If a link cannot be viewed, request a local
+copy the user is allowed to share. Never assume a link exposes template
+parameters or that native CapCut effects import into Kdenlive.
+
+For each interesting moment, show the timestamp or short preview, what is
+visible, how it might be built, where it could fit the user's footage, and
+any limitations. Offer Use, Adjust or Skip for each technique. Record the
+owner's decision and include only approved techniques in the plan. Recreate
+general techniques with available Kdenlive effects or Remotion keyframes,
+using the user's footage and authorized assets. Explain approximate matches
+and preview them before applying broadly. Do not copy protected music or
+third-party assets without rights.
+
+The selection board includes a reference preview, local path, link, notes
+and a review decision. A browser file picker cannot reveal the full path to
+Codex. Enter the path separately if analysis is needed. The board exports
+these fields with the clip choices. It does not analyze the reference itself.
+
+Example prompt
+
+> $cstack video plan my 120-second travel vlog from the selected clips.
+> Inspect each clip and show a timecoded story with source ranges and
+> transitions. Study my reference at 00:04 and preview a similar directional
+> transition on my footage. Let me choose before the full render.

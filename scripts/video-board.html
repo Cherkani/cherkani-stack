@@ -32,6 +32,21 @@ small,.muted{color:#afbdd1}h3{overflow-wrap:anywhere;margin:8px 0}
 <label for="concept">Story choice</label><select id="concept"><option value="">Help me choose</option></select>
 </section>
 <section>
+<h2>Reference video or template</h2>
+<p class="muted">Preview a local example or paste a CapCut or social link. Tell Codex which parts you like. Local previews stay on your laptop.</p>
+<label for="referenceFile">Local reference video (optional)</label>
+<input id="referenceFile" type="file" accept="video/*">
+<video id="referencePreview" controls hidden></video>
+<label for="referencePath">Full local file path (for Codex to analyze)</label>
+<input id="referencePath" placeholder="/path/to/reference.mp4">
+<label for="referenceLink">Template or post link (optional)</label>
+<input id="referenceLink" type="url" placeholder="https://">
+<label for="referenceNotes">What should we borrow or avoid?</label>
+<textarea id="referenceNotes" rows="3" placeholder="At 00:04 I like the whip transition. Keep it subtle."></textarea>
+<label for="referenceChoice">Reference decision</label>
+<select id="referenceChoice"><option value="review">Review together first</option><option value="inspire">Use general techniques</option><option value="skip">Do not use</option></select>
+</section>
+<section>
 <div class="actions"><button class="primary" id="save">Export choices for Codex</button>
 <label>Restore choices <input id="restore" type="file" accept=".json,application/json"></label></div>
 <p id="count" class="muted"></p><p class="muted">Export saves a JSON file to your downloads. Give its path to Codex. Export again after changes.</p>
@@ -40,14 +55,22 @@ small,.muted{color:#afbdd1}h3{overflow-wrap:anywhere;margin:8px 0}
 </main>
 <script>
 const catalog = /*CATALOG*/null;
-const state = {source:catalog.source, style:'undecided',brief:'',concept:'',format:'Reel / Story · 9:16',length:30,items:{}};
+const state = {source:catalog.source, style:'undecided',brief:'',concept:'',format:'Reel / Story · 9:16',length:30,referencePath:'',referenceLink:'',referenceNotes:'',referenceChoice:'review',referenceFilename:'',items:{}};
 const el = id => document.getElementById(id);
 const node = (tag,txt) => {const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n};
 function counts(){
  const values=Object.values(state.items);
  el('count').textContent=['include','skip','undecided'].map(k=>values.filter(x=>x.choice===k).length+' '+k).join(' · ');
 }
-for(const id of ['style','brief','format','length','concept']) el(id).addEventListener('input',()=>{state[id]=el(id).value});
+for(const id of ['style','brief','format','length','concept','referencePath','referenceLink','referenceNotes','referenceChoice']) el(id).addEventListener('input',()=>{state[id]=el(id).value});
+let referenceUrl;
+el('referenceFile').onchange=()=>{
+ if(referenceUrl) URL.revokeObjectURL(referenceUrl);
+ const file=el('referenceFile').files[0], preview=el('referencePreview');
+ state.referenceFilename=file?file.name:'';
+ if(file){referenceUrl=URL.createObjectURL(file);preview.src=referenceUrl;preview.hidden=false}
+ else{preview.removeAttribute('src');preview.hidden=true}
+};
 if(catalog.concepts?.length){
  const heading=node('h3','Suggested stories');el('ideas').append(heading);
  for(const [i,idea] of catalog.concepts.entries()){
@@ -91,7 +114,8 @@ el('restore').onchange=async(e)=>{
  try{
   const data=JSON.parse(await e.target.files[0].text());
   if(data.source!==state.source||!data.items)throw Error('This selection belongs to a different folder.');
-  for(const key of ['style','brief','format','length','concept']){if(data[key]!=null){state[key]=data[key];el(key).value=data[key]}}
+  for(const key of ['style','brief','format','length','concept','referencePath','referenceLink','referenceNotes','referenceChoice']){if(data[key]!=null){state[key]=data[key];el(key).value=data[key]}}
+  if(data.referenceFilename && !state.referenceFilename) state.referenceFilename=data.referenceFilename;
   for(const card of el('cards').children){const v=data.items[card.dataset.id];if(v&&v.path===state.items[card.dataset.id].path&&['include','skip','undecided'].includes(v.choice))card._restore(v)}
  }catch(err){alert('Could not restore choices: '+err.message)}
 };

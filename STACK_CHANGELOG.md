@@ -106,3 +106,8 @@ Added portable profile launchers, isolated VS Code data, configurable colors, de
 - Completed the local migration: Cherkani Stack is installed with its complete
   reference set, while the former CStack/GStack directories are out of active
   discovery and preserved in a dated rollback archive.
+
+## Travel planning and reference review
+
+- Added reference preview, link, notes and decisions to the local selection board.
+- Documented timecoded multi-clip planning and review of reference techniques.
