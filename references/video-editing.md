@@ -42,8 +42,8 @@ specialists under CStack. Check their current instructions and availability.
    originals. Borrow general techniques, respect rights and avoid copying
    protected music or distinctive creative material.
 
-The default knowledge directory is `~/Documents/Codex/video-knowledge`.
-Set `CSTACK_VIDEO_KNOWLEDGE` or pass `--knowledge <directory>` to change it.
+The default knowledge directory is `~/Documents/video-library/knowledge`.
+Set `CSTACK_VIDEO_LIBRARY` for the library root, or `CSTACK_VIDEO_KNOWLEDGE` / `--knowledge <directory>` to override the study location.
 The command measures media and creates review artifacts. It does not
 automatically understand every transition or listen semantically. Optional
 cloud audio analysis needs separate credentials and authorization. Do not
@@ -83,7 +83,7 @@ optional for a single clip. Ask for the folder path if missing. No footage is
 uploaded by the catalog tool. The user controls selections and the story.
 
 1. Create a fresh board with
-   `cherkani-stack video catalog "/path/to/footage" --output "/path/to/new-board"`.
+   `cherkani-stack video catalog "/path/to/footage"` to create a board under the library, or pass `--output` to choose a path.
    The command uses ffprobe and ffmpeg. It writes thumbnails, catalog.json and
    index.html. It never changes source files. Review errors for unsupported files.
 2. Inspect the generated thumbnails with available image tools. For each video,

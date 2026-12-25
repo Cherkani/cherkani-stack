@@ -120,3 +120,7 @@ Added portable profile launchers, isolated VS Code data, configurable colors, de
 ## Reference analysis skills
 
 - Added pinned Open Edits reference analysis and selected Vidmoat editing craft skills to video setup.
+
+## Video library location
+
+- Consolidated default video data, studies and selection boards under `~/Documents/video-library/`.

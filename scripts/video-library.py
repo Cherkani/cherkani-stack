@@ -13,7 +13,7 @@ import sys
 import tempfile
 
 VIDEO = {'.mp4', '.mov', '.mkv', '.webm', '.avi', '.m4v', '.mts'}
-DEFAULT = Path('~/Documents/Codex/video-library').expanduser()
+DEFAULT = Path(os.environ.get('CSTACK_VIDEO_LIBRARY', '~/Documents/video-library')).expanduser()
 
 
 def digest(path):
@@ -26,6 +26,8 @@ def digest(path):
 
 def connect(root):
     root.mkdir(parents=True, exist_ok=True)
+    for name in ('media', 'assets', 'boards', 'knowledge', 'projects', 'exports'):
+        (root / name).mkdir(exist_ok=True)
     db = sqlite3.connect(root / 'library.sqlite3')
     db.row_factory = sqlite3.Row
     db.executescript("""

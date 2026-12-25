@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Build a local, offline media selection board. Originals are never modified."""
 import argparse
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
+from uuid import uuid4
 
 VIDEO = {'.mp4', '.mov', '.mkv', '.webm', '.avi', '.m4v', '.mts'}
 IMAGE = {'.jpg', '.jpeg', '.png', '.webp', '.bmp', '.tif', '.tiff'}
@@ -73,10 +75,14 @@ def render(out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path, nargs='?')
-    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--output', type=Path)
     parser.add_argument('--render-only', action='store_true')
     args = parser.parse_args()
-    out = args.output.expanduser().resolve()
+    if args.render_only and args.output is None:
+        parser.error('--render-only requires --output')
+    library = Path(os.environ.get('CSTACK_VIDEO_LIBRARY', '~/Documents/video-library')).expanduser()
+    default = library / 'boards' / (datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid4().hex[:8])
+    out = (args.output or default).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
     if not args.render_only:
         if args.source is None:

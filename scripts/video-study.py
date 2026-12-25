@@ -16,7 +16,8 @@ def main():
     parser.add_argument('source', type=Path, nargs='?')
     parser.add_argument('--init-knowledge', action='store_true')
     parser.add_argument('--knowledge', type=Path, default=Path(os.environ.get(
-        'CSTACK_VIDEO_KNOWLEDGE', '~/Documents/Codex/video-knowledge')).expanduser())
+        'CSTACK_VIDEO_KNOWLEDGE', str(Path(os.environ.get(
+            'CSTACK_VIDEO_LIBRARY', '~/Documents/video-library')).expanduser() / 'knowledge'))).expanduser())
     parser.add_argument('--start', type=float)
     parser.add_argument('--end', type=float)
     parser.add_argument('--profile', action='store_true', help='also run Ripple style measurements')

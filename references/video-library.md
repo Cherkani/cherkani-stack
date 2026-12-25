@@ -7,15 +7,20 @@ does not run a vision model or provide a library UI.
 
 ## Locations
 
-Default root `~/Documents/Codex/video-library`.
+Default root `~/Documents/video-library/` for the database, media and generated working files. Set `CSTACK_VIDEO_LIBRARY` to choose another default.
 
 ```text
 video-library/
   library.sqlite3   # metadata, source history and scene ranges
   media/            # managed originals with stable names
+  assets/           # reusable supporting assets
+  boards/           # selection boards and thumbnails
+  knowledge/        # reference studies and handbook
+  projects/         # suggested location for editable projects
+  exports/          # suggested location for rendered videos
 ```
 
-Keep the library outside the incoming folder. Use `--library /path/to/library`
+Keep the library outside the incoming folder. Catalog boards use `boards/` by default. Studies use `knowledge/` by default. Save editing projects and exports in the indicated folders when creating them. Explicit output paths can override these locations. Use `--library /path/to/library`
 before the action to choose another root. Back up the database and media
 together. Do not edit managed files in place.
 
