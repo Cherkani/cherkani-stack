@@ -22,6 +22,35 @@ cherkani-stack status
 cherkani-stack next
 ```
 
+## Folder locations
+
+CStack reuses your saved Obsidian link. On a fresh setup, the default is
+`~/Documents/Obsidian/Codex Vault`. Run `cherkani-stack workspace doctor`
+to check which vault is active.
+
+```text
+~/
+├── Documents/
+│   ├── Obsidian/Codex Vault/   Notes, decisions and project tracking
+│   ├── Project Docs/           Project documents and deliverables
+│   └── video-library/          Local catalog and media
+│       ├── incoming/           New footage grouped by trip and day
+│       ├── media/              Managed originals
+│       ├── assets/             Reusable audio and graphics
+│       ├── boards/             Clip selection and thumbnails
+│       ├── knowledge/          Reference studies
+│       ├── projects/           Editable timelines
+│       └── exports/            Finished videos
+├── Projects/                   Application repositories
+└── Tools/
+    ├── cherkani-stack/         CStack checkout
+    └── video-tools/            Editing tools and analysis runtime
+```
+
+The checkout and project locations are suggested conventions. To link a
+different existing vault, use `cherkani-stack workspace use --vault "/path/to/vault"`.
+See the [workspace guide](docs/workspace-and-skills.md) for setup details.
+
 ## How the workflow fits together
 
 ```mermaid

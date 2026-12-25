@@ -128,3 +128,7 @@ Added portable profile launchers, isolated VS Code data, configurable colors, de
 ## Video workspace organization
 
 - New installations use `~/Tools/video-tools` and reserve `incoming/` in the video library for grouped footage. Existing installations remain usable.
+
+## Obsidian workspace
+
+- New setups default to `~/Documents/Obsidian/Codex Vault`. Existing vaults keep their saved links and notes.

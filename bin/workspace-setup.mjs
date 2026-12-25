@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const home = process.env.CHERKANI_SHARED_HOME || join(homedir(), '.codex_shared');
 const config = join(home, 'cherkani-stack', 'workspace.json');
-const defaultVault = join(homedir(), 'Documents', 'Cherkani Vault');
+const defaultVault = join(homedir(), 'Documents', 'Obsidian', 'Codex Vault');
 function available(command, args = ['--version']) {
   const r = spawnSync(command, args, { stdio: 'ignore', timeout: 5000 });
   return !r.error && r.status === 0;
@@ -128,7 +128,9 @@ export async function runWorkspace(args) {
     } finally { rl.close(); }
   }
   if (install) installApp();
-  const result = await initializeVault(vault);
+  // Link existing vaults without adding template files.
+  const result = existsSync(join(resolve(vault), '.obsidian'))
+    ? await linkVault(vault) : await initializeVault(vault);
   console.log('Workspace ready: ' + result);
   console.log('In Obsidian, choose Manage vaults → Open folder as vault and select this folder.');
 }

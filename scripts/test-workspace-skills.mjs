@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { mkdtemp, mkdir, writeFile, readFile, rm, symlink, chmod, readdir } from 'node:fs/promises';
+import { realpath, mkdtemp, mkdir, writeFile, readFile, rm, symlink, chmod, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -17,6 +17,16 @@ try {
   assert.match(r.stdout,/security-audit/);
   assert.match(run(['skills','list']).stdout,/gstack/);
   assert.notEqual(run(['skills','install','claude-mem','memory','--apply']).status,0);
+  const defaultVault = join(temp,'Documents','Obsidian','Codex Vault');
+  r = run(['workspace','setup','--yes']);
+  assert.equal(r.status,0,r.stderr);
+  assert.match(await readFile(join(defaultVault,'Templates','Project.md'),'utf8'),/Acceptance checks/);
+  const fresh = { ...env, CHERKANI_SHARED_HOME: join(temp,'fresh') };
+  r = run(['workspace','setup','--yes'], process.cwd(), fresh);
+  assert.equal(r.status,0,r.stderr);
+  const linked = JSON.parse(await readFile(join(fresh.CHERKANI_SHARED_HOME,'cherkani-stack','workspace.json'),'utf8'));
+  assert.equal(linked.mode,'linked');
+  assert.equal(linked.vault,await realpath(defaultVault));
   const vault = join(temp,'vault');
   await mkdir(vault);
   await writeFile(join(vault,'Home.md'),'Keep this note');

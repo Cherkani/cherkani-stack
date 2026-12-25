@@ -46,13 +46,13 @@ Normal setup leaves optional skills and the vault untouched unless selected
 in the wizard. Full setup installs the reviewed starter set from public Git
 repositories and initializes a vault. Use `--vault` to select an existing
 vault or a new folder outside the checkout. Existing notes and settings are
-preserved. The default is the previously configured vault or
-`~/Documents/Cherkani Vault`.
+preserved. Setup reuses the configured vault. Fresh installations default to
+`~/Documents/Obsidian/Codex Vault`. Existing Obsidian vaults are linked without adding templates.
 
 ```sh
-./install.sh --full --count 2 --vault "$HOME/Documents/Cherkani Vault"
+./install.sh --full --count 2 --vault "$HOME/Documents/Obsidian/Codex Vault"
 # Windows PowerShell
-# .\install.ps1 --full --count 2 --vault "$HOME\Documents\Cherkani Vault"
+# .\install.ps1 --full --count 2 --vault "$HOME\Documents\Obsidian\Codex Vault"
 cherkani-stack desktop setup
 ```
 

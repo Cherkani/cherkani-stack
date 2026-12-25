@@ -9,10 +9,10 @@ cherkani-stack workspace setup
 
 For an existing vault, use `cherkani-stack workspace use --vault PATH` to link it without changing its files. Full setup then preserves the linked vault.
 
-The wizard suggests `~/Documents/Cherkani Vault` or the last configured
-location. Choose an existing vault or a new folder outside the repository.
-Setup creates missing folders and notes only. Existing notes and Obsidian
-settings are preserved. Open the folder in Obsidian through Manage vaults →
+The wizard reuses the configured vault. On a fresh setup it suggests
+`~/Documents/Obsidian/Codex Vault`. Choose a location outside the repository.
+Setup links existing Obsidian vaults without adding files. For a new vault it
+creates missing template notes and preserves existing files. Open the folder in Obsidian through Manage vaults →
 Open folder as vault. The template lives in `templates/obsidian-vault`.
 The local path is recorded under `~/.codex_shared/cherkani-stack/workspace.json`.
 
@@ -23,7 +23,7 @@ No community plugins or sync services are enabled. Keep private notes,
 credentials and patient information out of public repositories.
 
 ```sh
-cherkani-stack workspace setup --vault "$HOME/Documents/Cherkani Vault" --yes
+cherkani-stack workspace setup --vault "$HOME/Documents/Obsidian/Codex Vault" --yes
 cherkani-stack workspace install-app
 ```
 

@@ -5,11 +5,11 @@ Detailed setup and command reference. For the overview and video workflow, see t
 ## Install the full stack
 
 ```sh
-./install.sh --full --count 2 --vault "$HOME/Documents/Cherkani Vault"
+./install.sh --full --count 2 --vault "$HOME/Documents/Obsidian/Codex Vault"
 cherkani-stack desktop setup
 ```
 
-On Windows use `.\install.ps1 --full --count 2 --vault "$HOME\Documents\Cherkani Vault"`.
+On Windows use `.\install.ps1 --full --count 2 --vault "$HOME\Documents\Obsidian\Codex Vault"`.
 Full setup configures profiles, shared harness instructions, 19 pinned starter
 skills and missing Obsidian workspace files. Install Codex, VS Code and the
 supported desktop app separately. Use the desktop setup for Multi Codex
