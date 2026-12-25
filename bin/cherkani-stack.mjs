@@ -568,7 +568,11 @@ async function main() {
   else if (command === "review") printReview(args.join(" "));
   else if (command === "setup" || command === "install") await runSetup({ count, add, login, colors, desktop, full, vault, installObsidian, desktopWizard, nonInteractive: Boolean(count || add || full || args.includes("--yes")) });
   else if (command === "video") {
-    if (args[0] === "live") {
+    if (args[0] === "library") {
+      const result = spawnSync("python3", [join(ROOT, "scripts", "video-library.py"), ...args.slice(1)], { stdio: "inherit" });
+      if (result.error) throw result.error;
+      process.exitCode = result.status ?? 1;
+    } else if (args[0] === "live") {
       const result = spawnSync(process.execPath, [join(ROOT, "scripts", "video-live.mjs"), ...args.slice(1)], { stdio: "inherit" });
       if (result.error) throw result.error;
       process.exitCode = result.status ?? 1;
@@ -591,6 +595,7 @@ async function main() {
       console.log('Study: cherkani-stack video study "/path/to/reference.mp4" [--profile]');
       console.log('Knowledge: cherkani-stack video knowledge');
       console.log('Live preview: cherkani-stack video live /path/to/project/src/index.ts');
+      console.log('Library: cherkani-stack video library --help');
       console.log('Next: cherkani-stack video catalog "/path/to/footage" --output "/path/to/new-board"');
     }
   }

@@ -110,7 +110,8 @@ network for Studio and stop it when finished.
 
 [Video editing guide](references/video-editing.md) ·
 [Editing handbook](references/video-editing-handbook.md) ·
-[Editing research and recipes](references/video-editing-research.md)
+[Editing research and recipes](references/video-editing-research.md) ·
+[Managed video library](references/video-library.md)
 
 ## Setup and tools
 

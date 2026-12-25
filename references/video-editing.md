@@ -1,5 +1,8 @@
 # Video editing with Codex
 
+See [Managed video library](video-library.md) for persistent metadata,
+reviewed archiving and reuse.
+
 See [editing research and recipes](video-editing-research.md) for community
 findings, transition ideas and source links.
 
