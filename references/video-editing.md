@@ -153,7 +153,7 @@ browser may not play every codec. Use the generated thumbnails or a local player
   transitions. It needs a project with matching dependencies and a browser
   for rendering. Check its license for the intended use. FFmpeg handles
   media inspection, processing and export.
-- Installed tools live in ~/Documents/Codex/video-tools. Commands ovs,
+- Installed tools live in ~/Tools/video-tools. Commands ovs,
   remotion and harnessgg-kdenlive are on the user PATH. Codex MCP registrations
   are ovs and kdenlive. Restart Codex if a new integration is not visible.
   Check availability in the current session before choosing a tool.
@@ -241,7 +241,7 @@ ripple doctor
 ```
 
 The setup command downloads pinned skill sources, installs the Orkas and
-Remotion npm packages in `~/Documents/Codex/video-tools`, prepares the
+Remotion npm packages in `~/Tools/video-tools`, prepares the
 analysis Python environment and links user skills and commands. It preserves
 existing skill links and MCP registrations. Omit `--register-codex` to leave
 Codex MCP configuration untouched. Restart Codex after registration. Review

@@ -12,6 +12,7 @@ Default root `~/Documents/video-library/` for the database, media and generated 
 ```text
 video-library/
   library.sqlite3   # metadata, source history and scene ranges
+  incoming/         # new footage grouped by trip and day
   media/            # managed originals with stable names
   assets/           # reusable supporting assets
   boards/           # selection boards and thumbnails
@@ -20,7 +21,7 @@ video-library/
   exports/          # suggested location for rendered videos
 ```
 
-Keep the library outside the incoming folder. Catalog boards use `boards/` by default. Studies use `knowledge/` by default. Save editing projects and exports in the indicated folders when creating them. Explicit output paths can override these locations. Use `--library /path/to/library`
+Index a specific trip under `incoming/` or an external source folder. Keep the library root outside the folder being indexed. Store editing software under `~/Tools/video-tools/`. Catalog boards use `boards/` by default. Studies use `knowledge/` by default. Save editing projects and exports in the indicated folders when creating them. Explicit output paths can override these locations. Use `--library /path/to/library`
 before the action to choose another root. Back up the database and media
 together. Do not edit managed files in place.
 

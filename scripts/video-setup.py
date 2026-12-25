@@ -37,11 +37,15 @@ def link(source, target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--tools', type=Path, default=Path('~/Documents/Codex/video-tools').expanduser())
+    parser.add_argument('--tools', type=Path, help='Installation folder (default ~/Tools/video-tools)')
     parser.add_argument('--register-codex', action='store_true',
                         help='Register local Orkas and Kdenlive MCP servers if absent')
     args = parser.parse_args()
-    base = args.tools.expanduser().resolve()
+    base = (args.tools or Path('~/Tools/video-tools')).expanduser().resolve()
+    legacy = Path.home() / 'Documents/Codex/video-tools'
+    if args.tools is None and not base.exists() and legacy.is_dir():
+        print('Preserving the existing video tools installation at', legacy)
+        base = legacy.resolve()
     sources = base / 'skill-sources'
     sources.mkdir(parents=True, exist_ok=True)
     for name, (url, revision) in SOURCES.items():

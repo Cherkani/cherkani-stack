@@ -124,3 +124,7 @@ Added portable profile launchers, isolated VS Code data, configurable colors, de
 ## Video library location
 
 - Consolidated default video data, studies and selection boards under `~/Documents/video-library/`.
+
+## Video workspace organization
+
+- New installations use `~/Tools/video-tools` and reserve `incoming/` in the video library for grouped footage. Existing installations remain usable.
